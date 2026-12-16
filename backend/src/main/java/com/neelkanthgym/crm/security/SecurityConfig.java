@@ -103,7 +103,15 @@ public class SecurityConfig {
         cfg.setExposedHeaders(List.of("X-Request-Id"));
         cfg.setAllowCredentials(true); // refresh cookie
         cfg.setMaxAge(3600L);
+        // The public website only reads, never with cookies. Registered first: the first matching pattern wins.
+        CorsConfiguration publicCfg = new CorsConfiguration();
+        publicCfg.setAllowedOrigins(props.publicSite().corsAllowedOrigins());
+        publicCfg.setAllowedMethods(List.of("GET", "HEAD", "OPTIONS"));
+        publicCfg.setAllowedHeaders(List.of("Content-Type"));
+        publicCfg.setAllowCredentials(false);
+        publicCfg.setMaxAge(3600L);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/api/v1/public/**", publicCfg);
         source.registerCorsConfiguration("/api/**", cfg);
         return source;
     }

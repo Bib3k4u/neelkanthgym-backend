@@ -8,12 +8,17 @@ import jakarta.validation.constraints.Size;
 import java.time.Duration;
 import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.validation.annotation.Validated;
 
 /** Typed, validated application settings. A bad or missing secret stops the app at startup. */
 @Validated
 @ConfigurationProperties(prefix = "app")
-public record AppProperties(@Valid @NotNull Security security, @Valid @NotNull Bootstrap bootstrap) {
+public record AppProperties(
+        @Valid @NotNull Security security,
+        @Valid @NotNull Bootstrap bootstrap,
+        @Valid @DefaultValue Media media,
+        @Valid @DefaultValue PublicSite publicSite) {
 
     public record Security(
             @NotBlank String issuer,
@@ -30,5 +35,16 @@ public record AppProperties(@Valid @NotNull Security security, @Valid @NotNull B
 
     /** Seeds the very first SuperAdmin. Ignored once any SuperAdmin exists. */
     public record Bootstrap(String superadminEmail, String superadminPhone, String superadminUsername) {
+    }
+
+    /** Image storage. {@code cloudinaryUrl} is {@code cloudinary://KEY:SECRET@CLOUD}; blank leaves uploads switched off. */
+    public record Media(String cloudinaryUrl) {
+    }
+
+    /** The website that reads the unauthenticated /api/v1/public endpoints. */
+    public record PublicSite(List<String> corsAllowedOrigins) {
+        public PublicSite {
+            corsAllowedOrigins = corsAllowedOrigins == null ? List.of() : List.copyOf(corsAllowedOrigins);
+        }
     }
 }

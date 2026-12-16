@@ -77,3 +77,7 @@ app:
     superadmin-email: ${BOOTSTRAP_SUPERADMIN_EMAIL:}
     superadmin-phone: ${BOOTSTRAP_SUPERADMIN_PHONE:}
     superadmin-username: ${BOOTSTRAP_SUPERADMIN_USERNAME:superadmin}
+  media:
+    cloudinary-url: ${CLOUDINARY_URL:}
+  public-site:
+    cors-allowed-origins: ${PUBLIC_CORS_ORIGINS:https://neelkanthgym.in,https://www.neelkanthgym.in,http://localhost:3000}

@@ -6,6 +6,7 @@ import com.neelkanthgym.crm.common.util.PhoneNumbers;
 import com.neelkanthgym.crm.common.web.PageResponse;
 import com.neelkanthgym.crm.common.web.Paging;
 import com.neelkanthgym.crm.location.LocationService;
+import com.neelkanthgym.crm.media.MediaStorage;
 import com.neelkanthgym.crm.security.CurrentUser;
 import com.neelkanthgym.crm.security.Permission;
 import com.neelkanthgym.crm.security.Role;
@@ -22,6 +23,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
@@ -48,6 +50,7 @@ public class StaffService {
     private final CurrentUser currentUser;
     private final AuditService audit;
     private final ApplicationEventPublisher events;
+    private final MediaStorage media;
 
     // ---------------------------------------------------------------- create
 
@@ -142,8 +145,7 @@ public class StaffService {
         staff.setEmail(email);
         staff.setFullName(blankToNull(req.fullName()));
         staff.setBio(blankToNull(req.bio()));
-        staff.setPhotoUrl(blankToNull(req.photoUrl()));
-        staff.setPhotoPublicId(blankToNull(req.photoPublicId()));
+        applyManualPhotoLink(staff, req.photoUrl());
         repository.saveAndFlush(staff);
         audit.record("STAFF_UPDATED", ENTITY, id, null, before, snapshot(staff));
         return StaffResponse.from(staff);
@@ -155,8 +157,7 @@ public class StaffService {
         Map<String, Object> before = snapshot(staff);
         staff.setFullName(blankToNull(req.fullName()));
         staff.setBio(blankToNull(req.bio()));
-        staff.setPhotoUrl(blankToNull(req.photoUrl()));
-        staff.setPhotoPublicId(blankToNull(req.photoPublicId()));
+        applyManualPhotoLink(staff, req.photoUrl());
         repository.saveAndFlush(staff);
         audit.record("STAFF_SELF_UPDATED", ENTITY, staff.getId(), null, before, snapshot(staff));
         return StaffResponse.from(staff);
@@ -317,12 +318,31 @@ public class StaffService {
         return s == null || s.isBlank() ? null : s.trim();
     }
 
+    /**
+     * Photos are normally uploaded (see StaffPhotoService). A pasted link is still accepted: null leaves the
+     * photo alone, blank removes it, a different link replaces it (and removes an uploaded file that it displaces).
+     */
+    private void applyManualPhotoLink(Staff staff, String photoUrl) {
+        if (photoUrl == null) {
+            return;
+        }
+        String link = blankToNull(photoUrl);
+        if (Objects.equals(link, staff.getPhotoUrl())) {
+            return;
+        }
+        String displaced = staff.getPhotoPublicId();
+        staff.setPhotoUrl(link);
+        staff.setPhotoPublicId(null);
+        media.delete(displaced);
+    }
+
     private static Map<String, Object> snapshot(Staff s) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("username", s.getUsername());
         m.put("phone", s.getPhone());
         m.put("email", s.getEmail());
         m.put("fullName", s.getFullName());
+        m.put("photoUrl", s.getPhotoUrl());
         m.put("roles", new TreeSet<>(s.getRoles()));
         m.put("locationIds", new TreeSet<>(s.getLocationIds()));
         m.put("loginEnabled", s.isLoginEnabled());

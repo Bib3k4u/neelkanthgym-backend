@@ -44,6 +44,5 @@ export const staffProfileSchema = z.object({
   email: optionalEmail,
   fullName: z.string().trim().max(120),
   bio: z.string().trim().max(1000),
-  photoUrl: z.string().trim().refine((v) => v === "" || v.startsWith("https://"), "Must start with https://"),
 });
 export type StaffProfileValues = z.infer<typeof staffProfileSchema>;

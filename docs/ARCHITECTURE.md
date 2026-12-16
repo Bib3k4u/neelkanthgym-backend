@@ -106,7 +106,9 @@ com.neelkanthgym.crm
 ├── payment/           payments, gap-free receipt numbers, void/reversal
 ├── dashboard/         counts and collections (grouped SQL, scoped by location)
 ├── importer/          bulk entry of existing members: dry run, commit, rollback by batch
-└── (next checkpoints) website, media, notice
+├── media/             MediaStorage port + Cloudinary adapter (signed browser uploads, signature
+│                      verification, CDN URLs, best-effort delete), upload-ticket endpoint
+└── website/           gallery, notices, and the public read-only API for the website
 ```
 
 **Dependency rules** (kept one-directional):
@@ -164,11 +166,16 @@ location(id, name UQ, code UQ, address_line, city, state, pincode, phone, whatsa
          map_link, map_embed_url, active, + audit cols, version)
 
 staff(id, username, phone, email, full_name, photo_url, photo_public_id, bio,
-      login_enabled, active, last_login_at, deleted_at, + audit cols, version)
+      show_on_website, website_title, website_order, login_enabled, active, last_login_at, deleted_at, + audit cols, version)
    partial UNIQUE (live rows only): username, phone, lower(email)
    CHECK: login_enabled => email IS NOT NULL
 staff_role(staff_id, role)            staff_location(staff_id, location_id)
 staff_permission_override(staff_id, permission, granted)
+
+gallery_image(id, public_id UQ, width, height, bytes, format, caption, alt_text,
+              location_id NULL = every branch, position, published, + audit cols, version)
+notice(id, location_id NULL = every branch, title, body, kind, starts_on, ends_on NULL = open ended,
+       published, published_at, published_by, + audit cols, version)
 
 refresh_token(id, staff_id, family_id, token_hash UQ, issued_at, expires_at, revoked_at, user_agent, ip_address)
 audit_log(id, occurred_at, actor_id, action, entity_type, entity_id, location_id, before_state jsonb, after_state jsonb, request_id)
@@ -204,3 +211,12 @@ Business invariants are enforced twice: in the service (clear error messages) an
 - A sale takes a row lock on the person (`SELECT ... FOR UPDATE`) before reading anything, so two counters selling to the same person queue up instead of overlapping.
 - Receipt numbers come from `receipt_counter` (one row per location and financial year, upsert-returning), inside the sale transaction, so they are gap-free even under parallel sales. Voids get their own number.
 - Imported rows are marked `legacy` with an `import_batch_id` and carry no receipt number; their payment is excluded from revenue unless an amount was typed.
+
+
+## Media and website content (CP10, CP11)
+
+- **Uploads never pass through the CRM.** The browser gets a signed ticket (`/api/v1/media/upload-ticket`), posts the file to Cloudinary, then gives the CRM the receipt (`public_id`, `version`, `signature`). `CloudinaryMediaStorage` recomputes `sha1("public_id=…&version=…" + api_secret)` and checks the folder prefix, so only files that really went to Cloudinary for that purpose can be attached.
+- **The database stores only the public id.** Delivery URLs are built from it (`res.cloudinary.com/<cloud>/image/upload/f_auto,q_auto,<size>/<public_id>`), so a size or CDN change needs no data migration. Replaced or deleted images are removed from Cloudinary on a best-effort basis; only ids under `neelkanthgym/staff|gallery/` can ever be deleted.
+- **No credentials, no problem.** `CLOUDINARY_URL` is optional; without it `MediaStorage.configured()` is false, uploads answer 503 `MEDIA_NOT_CONFIGURED` and everything else runs.
+- **Who can change what.** Branch content (photos, notices) belongs to that branch's admins; content for every branch (`location_id` null) belongs to the SuperAdmin. `WebsiteScope` applies this on every write; permissions `WEBSITE_MANAGE` and `NOTICE_MANAGE` gate the endpoints.
+- **Public API** (`/api/v1/public/**`, permitted without sign-in in `SecurityConfig`): read-only DTOs built for the website that carry no ids, phones, emails or member data, a short `Cache-Control`, and their own CORS rule (GET only, no credentials, `PUBLIC_CORS_ORIGINS`) registered ahead of the admin rule.

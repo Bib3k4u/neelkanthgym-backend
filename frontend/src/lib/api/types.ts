@@ -45,6 +45,11 @@ export interface Staff {
   fullName?: string;
   photoUrl?: string;
   bio?: string;
+  /** True when the photo was uploaded to image storage (not just a pasted link). */
+  photoUploaded: boolean;
+  showOnWebsite: boolean;
+  websiteTitle?: string;
+  websiteOrder: number;
   loginEnabled: boolean;
   active: boolean;
   lastLoginAt?: string;

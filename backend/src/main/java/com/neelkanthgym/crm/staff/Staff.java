@@ -60,6 +60,17 @@ public class Staff extends BaseEntity {
     @Column(length = 1000)
     private String bio;
 
+    /** Shown in the "Our team" section of the public website. */
+    @Column(name = "show_on_website", nullable = false)
+    private boolean showOnWebsite;
+
+    /** What the website calls them (for example "Founder" or "Head Trainer"). */
+    @Column(name = "website_title", length = 80)
+    private String websiteTitle;
+
+    @Column(name = "website_order", nullable = false)
+    private int websiteOrder = 100;
+
     @Column(name = "login_enabled", nullable = false)
     private boolean loginEnabled;
 

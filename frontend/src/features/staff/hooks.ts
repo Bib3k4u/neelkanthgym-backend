@@ -6,7 +6,9 @@ import {
   type UpdateSelfProfileInput,
   type UpdateStaffAccessInput,
   type UpdateStaffProfileInput,
+  type WebsiteProfileInput,
 } from "@/lib/api/staff";
+import type { UploadReceipt } from "@/lib/api/media";
 
 export const staffKeys = {
   all: ["staff"] as const,
@@ -55,4 +57,26 @@ export function useDeleteStaff() {
 export function useUpdateMyProfile() {
   const invalidate = useInvalidateStaff();
   return useMutation({ mutationFn: (input: UpdateSelfProfileInput) => staffApi.updateMe(input), onSuccess: invalidate });
+}
+
+/** Upload (or replace) a photo: for yourself when `id` is omitted, otherwise for that person. */
+export function useSetStaffPhoto(id?: string) {
+  const invalidate = useInvalidateStaff();
+  return useMutation({
+    mutationFn: (receipt: UploadReceipt) => (id ? staffApi.setPhoto(id, receipt) : staffApi.setMyPhoto(receipt)),
+    onSuccess: invalidate,
+  });
+}
+
+export function useRemoveStaffPhoto(id?: string) {
+  const invalidate = useInvalidateStaff();
+  return useMutation({
+    mutationFn: () => (id ? staffApi.removePhoto(id) : staffApi.removeMyPhoto()),
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateStaffWebsite(id: string) {
+  const invalidate = useInvalidateStaff();
+  return useMutation({ mutationFn: (input: WebsiteProfileInput) => staffApi.updateWebsite(id, input), onSuccess: invalidate });
 }

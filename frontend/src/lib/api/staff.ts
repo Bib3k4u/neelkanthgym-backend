@@ -1,4 +1,5 @@
 import { api } from "./client";
+import type { UploadReceipt } from "./media";
 import type { Page, Permission, Role, Staff } from "./types";
 
 export interface StaffSearch {
@@ -26,8 +27,6 @@ export interface UpdateStaffProfileInput {
   email?: string;
   fullName?: string;
   bio?: string;
-  photoUrl?: string;
-  photoPublicId?: string;
 }
 
 export interface UpdateStaffAccessInput {
@@ -41,8 +40,12 @@ export interface UpdateStaffAccessInput {
 export interface UpdateSelfProfileInput {
   fullName?: string;
   bio?: string;
-  photoUrl?: string;
-  photoPublicId?: string;
+}
+
+export interface WebsiteProfileInput {
+  showOnWebsite: boolean;
+  title?: string;
+  order?: number;
 }
 
 export const staffApi = {
@@ -53,5 +56,10 @@ export const staffApi = {
   updateAccess: (id: string, input: UpdateStaffAccessInput) => api.put<Staff>(`/api/v1/staff/${id}/access`, input),
   remove: (id: string) => api.delete(`/api/v1/staff/${id}`),
   me: () => api.get<Staff>("/api/v1/me"),
+  setPhoto: (id: string, receipt: UploadReceipt) => api.put<Staff>(`/api/v1/staff/${id}/photo`, receipt),
+  removePhoto: (id: string) => api.delete<Staff>(`/api/v1/staff/${id}/photo`),
+  setMyPhoto: (receipt: UploadReceipt) => api.put<Staff>("/api/v1/me/photo", receipt),
+  removeMyPhoto: () => api.delete<Staff>("/api/v1/me/photo"),
+  updateWebsite: (id: string, input: WebsiteProfileInput) => api.put<Staff>(`/api/v1/staff/${id}/website`, input),
   updateMe: (input: UpdateSelfProfileInput) => api.put<Staff>("/api/v1/me/profile", input),
 };

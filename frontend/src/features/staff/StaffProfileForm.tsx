@@ -6,10 +6,11 @@ import { Controller, useForm } from "react-hook-form";
 import { Button, Card, CardHeader, FormError, PhoneField, TextareaField, TextField, useToast } from "@/components/ui";
 import type { Staff } from "@/lib/api/types";
 import { applyServerErrors, clean } from "@/lib/forms";
-import { useUpdateStaffProfile } from "./hooks";
+import { PhotoUploader } from "@/features/media/PhotoUploader";
+import { useRemoveStaffPhoto, useSetStaffPhoto, useUpdateStaffProfile } from "./hooks";
 import { staffProfileSchema, type StaffProfileValues } from "./schemas";
 
-const FIELDS = ["username", "phone", "email", "fullName", "bio", "photoUrl"] as const;
+const FIELDS = ["username", "phone", "email", "fullName", "bio"] as const;
 
 function toValues(s: Staff): StaffProfileValues {
   return {
@@ -18,7 +19,6 @@ function toValues(s: Staff): StaffProfileValues {
     email: s.email ?? "",
     fullName: s.fullName ?? "",
     bio: s.bio ?? "",
-    photoUrl: s.photoUrl ?? "",
   };
 }
 
@@ -26,6 +26,8 @@ function toValues(s: Staff): StaffProfileValues {
 export function StaffProfileForm({ staff }: { staff: Staff }) {
   const toast = useToast();
   const update = useUpdateStaffProfile(staff.id);
+  const setPhoto = useSetStaffPhoto(staff.id);
+  const removePhoto = useRemoveStaffPhoto(staff.id);
   const [formError, setFormError] = useState<string | null>(null);
   const {
     control,
@@ -51,6 +53,15 @@ export function StaffProfileForm({ staff }: { staff: Staff }) {
   return (
     <Card>
       <CardHeader title="Profile" description="Contact details and how this person appears to the team." />
+      <div className="mb-6">
+        <PhotoUploader
+          name={staff.fullName ?? staff.username}
+          photoUrl={staff.photoUrl}
+          onUploaded={(receipt) => setPhoto.mutateAsync(receipt)}
+          onRemove={() => removePhoto.mutateAsync()}
+          removing={removePhoto.isPending}
+        />
+      </div>
       <form onSubmit={onSubmit} noValidate className="space-y-5">
         <FormError message={formError} />
         <div className="grid gap-5 sm:grid-cols-2">
@@ -69,13 +80,6 @@ export function StaffProfileForm({ staff }: { staff: Staff }) {
             error={errors.email?.message}
             hint="Must match the Google account they sign in with"
             {...register("email")}
-          />
-          <TextField
-            label="Photo link"
-            className="sm:col-span-2"
-            error={errors.photoUrl?.message}
-            hint="An https image link. Direct uploads arrive with the website manager."
-            {...register("photoUrl")}
           />
           <TextareaField label="Bio" className="sm:col-span-2" error={errors.bio?.message} {...register("bio")} />
         </div>

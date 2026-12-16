@@ -9,6 +9,8 @@ public interface LocationRepository extends JpaRepository<Location, UUID> {
 
     boolean existsByCodeIgnoreCase(String code);
 
+    java.util.Optional<Location> findByCodeIgnoreCase(String code);
+
     boolean existsByNameIgnoreCase(String name);
 
     boolean existsByNameIgnoreCaseAndIdNot(String name, UUID id);

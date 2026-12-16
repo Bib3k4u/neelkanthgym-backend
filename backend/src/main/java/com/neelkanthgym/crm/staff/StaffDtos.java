@@ -4,6 +4,8 @@ import com.neelkanthgym.crm.security.Permission;
 import com.neelkanthgym.crm.security.Role;
 import com.neelkanthgym.crm.security.RolePermissions;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -43,8 +45,7 @@ public final class StaffDtos {
             @Email @Size(max = 254) String email,
             @Size(max = 120) String fullName,
             @Size(max = 1000) String bio,
-            @Size(max = 500) @Pattern(regexp = HTTPS, message = "Must be an https URL") String photoUrl,
-            @Size(max = 200) String photoPublicId) {
+            @Size(max = 500) @Pattern(regexp = HTTPS, message = "Must be an https URL") String photoUrl) {
     }
 
     /** Replaces roles, location access, login switch, active flag and permission overrides. */
@@ -60,8 +61,14 @@ public final class StaffDtos {
     public record UpdateSelfProfileRequest(
             @Size(max = 120) String fullName,
             @Size(max = 1000) String bio,
-            @Size(max = 500) @Pattern(regexp = HTTPS, message = "Must be an https URL") String photoUrl,
-            @Size(max = 200) String photoPublicId) {
+            @Size(max = 500) @Pattern(regexp = HTTPS, message = "Must be an https URL") String photoUrl) {
+    }
+
+    /** Whether and how a person appears on the public website. */
+    public record WebsiteProfileRequest(
+            @NotNull Boolean showOnWebsite,
+            @Size(max = 80) String title,
+            @Min(0) @Max(9999) Integer order) {
     }
 
     public record StaffResponse(
@@ -72,6 +79,10 @@ public final class StaffDtos {
             String fullName,
             String photoUrl,
             String bio,
+            boolean photoUploaded,
+            boolean showOnWebsite,
+            String websiteTitle,
+            int websiteOrder,
             boolean loginEnabled,
             boolean active,
             Instant lastLoginAt,
@@ -86,7 +97,8 @@ public final class StaffDtos {
         static StaffResponse from(Staff s) {
             return new StaffResponse(
                     s.getId(), s.getUsername(), s.getPhone(), s.getEmail(), s.getFullName(), s.getPhotoUrl(),
-                    s.getBio(), s.isLoginEnabled(), s.isActive(), s.getLastLoginAt(),
+                    s.getBio(), s.getPhotoPublicId() != null, s.isShowOnWebsite(), s.getWebsiteTitle(),
+                    s.getWebsiteOrder(), s.isLoginEnabled(), s.isActive(), s.getLastLoginAt(),
                     new TreeSet<>(s.getRoles()), new TreeSet<>(s.getLocationIds()),
                     new TreeMap<>(s.getPermissionOverrides()),
                     new TreeSet<>(RolePermissions.effective(s.getRoles(), s.getPermissionOverrides())),

@@ -1,5 +1,5 @@
 import type { IconType } from "react-icons";
-import { LuContact, LuFileUp, LuLayoutDashboard, LuMapPin, LuReceipt, LuTag, LuUsers } from "react-icons/lu";
+import { LuContact, LuFileUp, LuImages, LuLayoutDashboard, LuMegaphone, LuMapPin, LuReceipt, LuTag, LuUsers } from "react-icons/lu";
 import type { Permission } from "@/lib/api/types";
 
 export interface NavItem {
@@ -21,4 +21,6 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Locations", href: "/locations", icon: LuMapPin },
   { label: "Staff", href: "/staff", icon: LuUsers, permission: "STAFF_VIEW" },
   { label: "Plans & pricing", href: "/plans", icon: LuTag, permission: "PLAN_VIEW" },
+  { label: "Gallery", href: "/gallery", icon: LuImages, permission: "WEBSITE_MANAGE" },
+  { label: "Notices", href: "/notices", icon: LuMegaphone, permission: "NOTICE_MANAGE" },
 ];

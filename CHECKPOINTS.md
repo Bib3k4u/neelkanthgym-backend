@@ -42,8 +42,8 @@ Living progress file. Work proceeds **one checkpoint at a time**. A checkpoint i
 | CP7 | Memberships, payments, receipts, void | ✅ |
 | CP8 | Dashboard and expiry lists | ✅ |
 | CP9 | Bulk entry of existing members (fast grid: name, phone, plan, start date, collected by, mode) | ✅ |
-| CP10 | Media (Cloudinary) and website content manager + public API | ⬜ |
-| CP11 | Notices (website banner and notice history) | ⬜ |
+| CP10 | Media (Cloudinary): staff and owner photos, dynamic photo gallery, public API for the website | ✅ |
+| CP11 | Notices (announcements posted by admins, shown on the website) | ✅ |
 | CP12 | Hardening and delivery (rate limits, CI, Dockerfile, deploy docs, load test) | ⬜ |
 
 ## Test status (CP1-CP4)
@@ -132,7 +132,7 @@ Living progress file. Work proceeds **one checkpoint at a time**. A checkpoint i
 - [x] Removing a staff member clears their trainer assignments; a location with people or history cannot be deleted
 - [x] All changes audited (PERSON_CREATED, _UPDATED, _FOLLOW_UP, _TRIAL_RECORDED, _STAGE_CHANGED, _TRANSFERRED, _NOTE_ADDED)
 - **DoD:** 34 API tests (create/validation, duplicates, scoping, trainer view, search/filters/pagination, update, follow-up, trials and day-pass fees, stage rules, transfer, notes, permissions, cross-module rules, audit). **Verified:** 120 backend tests, 0 failures on PostgreSQL 17; frontend typecheck, lint, 25 unit tests and production build clean; 20 real-browser checks for this screen plus a full re-run of the earlier 42 (62 total, all passing) against a scratch backend and database.
-- **Notes:** `joinedOn` is set when someone is made a member and will be replaced by the first membership start date in CP7. Active/expiring/expired status arrives with memberships (CP7/CP8). Photo upload arrives with Cloudinary (CP10); for now a photo link is accepted.
+- **Notes:** `joinedOn` is set when someone is made a member and will be replaced by the first membership start date in CP7. Active/expiring/expired status arrives with memberships (CP7/CP8). Photo upload arrived with Cloudinary (CP10).
 
 ## CP7: Memberships, payments, receipts ✅
 - [x] Migration V8: `membership`, `membership_extension`, `payment`, `receipt_counter`, `cash_close`, `import_batch`; the person row keeps a snapshot (`paid_until`, current plan) so lists and search stay fast
@@ -175,13 +175,34 @@ Living progress file. Work proceeds **one checkpoint at a time**. A checkpoint i
 
 - **Gym phone number:** migration V10 moves the seeded branches (Laxmi Nagar, Madhu Vihar) from the old number to **+91 88001 48700**, for both phone and WhatsApp. Receipts and location pages read it from the location record, so it changes everywhere at once. Change it later by editing the location. The public website (neelkanthgym.in) is a separate project and still needs the same update.
 
-## CP10: Media and website manager ⬜
-- [ ] Cloudinary upload (signed, size and type limits) and delete
-- [ ] Branch details, hours, schedule, trainers, programs, FAQs, gallery with draft/published
-- [ ] Public read-only endpoints with caching headers; revalidation hook for the Next.js site
+## CP10: Media (Cloudinary), photos and gallery ✅
+- [x] Signed direct-to-Cloudinary uploads: the browser asks `POST /api/v1/media/upload-ticket` and sends the file straight to Cloudinary; the API secret never leaves the server. Types limited to JPG/PNG/WebP, 10 MB, folders `neelkanthgym/staff` and `neelkanthgym/gallery`
+- [x] The server proves an upload happened by checking Cloudinary's response signature (no Admin API call) and that the file sits in the right folder. Forged, tampered or wrong-folder receipts are refused
+- [x] Images are delivered through the Cloudinary CDN with automatic format and quality (`f_auto,q_auto`) in fixed sizes (avatar, portrait, thumb, medium, full); replaced and deleted images are removed from Cloudinary (best effort; a failed delete never blocks the user, and only files this app created can be deleted)
+- [x] Staff/owner photos: upload, replace and remove for yourself (My profile) or for others (SuperAdmin, or a website manager at a shared branch). A pasted link still works. Saving the profile form never wipes an uploaded photo
+- [x] Gallery page has a second tab, **Team photos**: every owner/staff member as a card with add, replace and remove photo, plus "Website details" (show, title, position). Branch admins manage their own branch's people; the owner's photo is managed by the owner. The public team API flags the owner (`owner: true`) so the site can show the owner portrait separately from the trainers
+- [x] "Our team" on the website: `Show in team`, title and order per person (`PUT /staff/{id}/website`); the SuperAdmin (owner) shows for every branch
+- [x] Gallery (`/gallery`): multi-photo upload with drag and drop, captions, alt text, hide/show, reorder, delete; per branch or for every branch (every-branch photos are SuperAdmin only); every change audited
+- [x] Public read-only API (no sign-in, GET only, `Cache-Control: public, max-age=60`): `/api/v1/public/gallery`, `/team`, `/notices`, each with optional `?location=LNX`. No ids, phones, emails or member data; CORS only for `PUBLIC_CORS_ORIGINS`, without credentials
+- [x] A branch that has website photos or notices cannot be deleted until they are removed
+- [x] Without `CLOUDINARY_URL` everything else works; photo/gallery uploads answer a clear "image storage is not set up yet" (503, code `MEDIA_NOT_CONFIGURED`)
+- **Settings** (`backend/.env`): `CLOUDINARY_URL=cloudinary://API_KEY:API_SECRET@CLOUD_NAME` and `PUBLIC_CORS_ORIGINS=https://neelkanthgym.in,https://www.neelkanthgym.in` (comma separated). New migration: V11.
+- **DoD:** 33 backend tests (signature, folder and tamper checks; ticket permissions; photo replace/remove with Cloudinary delete; gallery CRUD, scoping, reorder; public output and CORS), 3 frontend unit tests, 32 real-browser checks including a 390 px phone pass.
 
-## CP11: Notices ⬜
-- [ ] Closure/holiday notices per location with start/end, publish, remove, history
+## CP11: Notices ✅
+- [x] Admin/SuperAdmin post announcements (`/notices`): title, message, type (announcement, closure, holiday, offer), branch or every branch, first and last day (last day optional), draft or publish now
+- [x] Lifecycle: Draft, Scheduled, Live, Ended (computed from dates in India time); publish, take down, edit, delete; every step audited (NOTICE_CREATED/UPDATED/PUBLISHED/UNPUBLISHED/DELETED)
+- [x] Location Admins manage their own branches only; every-branch notices are SuperAdmin only (needs `NOTICE_MANAGE`)
+- [x] Live notices appear on the website through `GET /api/v1/public/notices?location=LNX` (own branch plus every-branch notices)
+- Not included yet: WhatsApp broadcast of notices to members (WhatsApp is out of scope for now).
+- **DoD:** 9 backend tests (lifecycle, date window, scoping, validation, audit, public visibility).
+
+## Deployment (started during CP12) ✅ backend live
+- [x] Backend runs on Oracle Cloud Always Free (Chicago): 1 OCPU / 6 GB ARM, Ubuntu 24.04, Java 25, PostgreSQL 17 on the same server, Caddy for HTTPS at **https://api.neelkanthgym.in** (see `deploy/oracle/README.md`)
+- [x] One-command deploy with automatic rollback if the new version is unhealthy; Always Free allowance is checked before anything is created
+- [x] Nightly database backup (02:30 IST) kept on the server and copied to a private Oracle bucket
+- [ ] Admin console on Vercel at an `neelkanthgym.in` subdomain (needs `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, and the Google OAuth origin)
+- [ ] Still in CP12: rate limiting, CI, load test
 
 ## CP12: Hardening and delivery ⬜
 - [ ] Rate limiting on auth and public endpoints
@@ -207,7 +228,7 @@ Built after backend CP5 so everything built so far can be tested live. Next.js 1
 | Sell / renew membership, payments, receipts (print, WhatsApp, void) | ✅ |
 | Dashboard with expiring / recently expired lists and collections | ✅ |
 | Bulk import grid (type, paste from Excel, CSV, check, import, undo) | ✅ |
-| Website manager, notices | ⬜ with backend CP10+ |
+| Gallery, notices, staff photos and website details | ✅ |
 
 Checks: typecheck, lint, production build and 13 unit tests pass; pages screenshotted in dark and light (desktop and mobile) against a mock API.
 **Not yet verified:** real Google sign-in and the live backend (next step: test live).

@@ -14,3 +14,7 @@ app:
       secure: false
   bootstrap:
     superadmin-email:
+  media:
+    cloudinary-url: cloudinary://testkey:testsecret@testcloud
+  public-site:
+    cors-allowed-origins: https://neelkanthgym.in

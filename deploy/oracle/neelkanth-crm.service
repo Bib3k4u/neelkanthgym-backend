@@ -1,0 +1,23 @@
+[Unit]
+Description=Neelkanth Gym CRM backend (Spring Boot)
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+User=neelkanth
+Group=neelkanth
+WorkingDirectory=/opt/neelkanth
+EnvironmentFile=/opt/neelkanth/crm.env
+# 6 GB machine shared with PostgreSQL: a 1 GB heap leaves plenty for the database and the OS file cache.
+ExecStart=/usr/bin/java -Xms256m -Xmx1g -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError -jar /opt/neelkanth/current.jar
+Restart=on-failure
+RestartSec=5
+SuccessExitStatus=143
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

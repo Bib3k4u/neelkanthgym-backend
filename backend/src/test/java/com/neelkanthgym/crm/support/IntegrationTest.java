@@ -27,7 +27,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(FakeGoogleVerifierConfig.class)
+@Import({FakeGoogleVerifierConfig.class, FakeCloudinaryConfig.class})
 public abstract class IntegrationTest {
 
     private static final AtomicInteger SEQ = new AtomicInteger(1000);
@@ -54,6 +54,8 @@ public abstract class IntegrationTest {
     void cleanDatabase() {
         jdbc.execute("TRUNCATE payment, membership_extension, membership, receipt_counter, person_note, person_transfer, person_trial, person CASCADE");
         jdbc.execute("TRUNCATE import_batch CASCADE");
+        jdbc.execute("TRUNCATE gallery_image, notice");
+        FakeCloudinaryConfig.DESTROYED.clear();
         jdbc.execute("TRUNCATE refresh_token, staff_permission_override, staff_location, staff_role, staff, audit_log CASCADE");
         // pricing data: keep the four seeded plan types, drop everything else
         jdbc.execute("TRUNCATE plan_price, plan_location, location_fee");

@@ -1,0 +1,4 @@
+
+# Server deploy: local copies of production settings
+deploy/oracle/crm.env
+deploy/oracle/backup.env

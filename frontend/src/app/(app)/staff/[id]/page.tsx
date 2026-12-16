@@ -20,6 +20,8 @@ import { useDeleteStaff, useStaffMember } from "@/features/staff/hooks";
 import { RoleBadges, StaffStatusBadges } from "@/features/staff/StaffBadges";
 import { StaffAccessForm } from "@/features/staff/StaffAccessForm";
 import { StaffProfileForm } from "@/features/staff/StaffProfileForm";
+import { StaffPhotoCard } from "@/features/staff/StaffPhotoCard";
+import { WebsiteCard } from "@/features/staff/WebsiteCard";
 import { errorMessage, isApiError } from "@/lib/api/errors";
 import { formatDateTime, formatPhone } from "@/lib/format";
 
@@ -87,6 +89,7 @@ export default function StaffDetailPage() {
           <>
             <StaffProfileForm staff={staff} />
             <StaffAccessForm staff={staff} isSelf={isSelf} />
+            <WebsiteCard key={staff.version} staff={staff} />
             <Card>
               <CardHeader
                 title="Delete staff member"
@@ -112,6 +115,12 @@ export default function StaffDetailPage() {
               <Detail label="Last sign-in" value={staff.lastLoginAt ? formatDateTime(staff.lastLoginAt) : "Never"} />
             </dl>
           </Card>
+        )}
+        {!canManage && can("WEBSITE_MANAGE") && (
+          <>
+            <StaffPhotoCard staff={staff} />
+            <WebsiteCard key={staff.version} staff={staff} />
+          </>
         )}
       </div>
 

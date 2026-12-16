@@ -22,6 +22,10 @@ public interface StaffRepository extends JpaRepository<Staff, UUID>, JpaSpecific
 
     boolean existsByEmailIgnoreCaseAndIdNot(String email, UUID id);
 
+    boolean existsByPhotoPublicIdAndIdNot(String photoPublicId, UUID id);
+
+    java.util.List<Staff> findAllByShowOnWebsiteTrueAndActiveTrueOrderByWebsiteOrderAscFullNameAsc();
+
     Optional<Staff> findByEmailIgnoreCase(String email);
 
     @Query("select count(s) from Staff s where :role member of s.roles")
