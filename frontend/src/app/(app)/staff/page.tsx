@@ -163,7 +163,7 @@ export default function StaffPage() {
                           {name}
                         </span>
                         <span className="block text-sm text-muted">
-                          {formatPhone(s.phone)} · @{s.username}
+                          {s.phone ? `${formatPhone(s.phone)} · ` : ""}@{s.username}
                         </span>
                         <span className="flex flex-wrap items-center gap-1.5">
                           <RoleBadges roles={s.roles} />

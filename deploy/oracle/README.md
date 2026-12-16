@@ -36,4 +36,4 @@ Then in GoDaddy: **A** record `api` -> that IP (TTL 600). Caddy gets the HTTPS c
 - **Rollback:** `deploy.sh` keeps the 5 newest jars and puts the previous one back if the new one is not healthy. Database
   migrations only go forward, so write migrations that old code can still run against.
 - **Browser origins:** `CORS_ALLOWED_ORIGINS` is the admin console (default `https://admin.neelkanthgym.in`; it must share the
-  `neelkanthgym.in` domain because the refresh cookie is `SameSite=Strict`). `PUBLIC_CORS_ORIGINS` is the public website.
+  `neelkanthgym.in` domain because the refresh cookie is `SameSite=Strict`). `PUBLIC_CORS_ORIGINS` is the public website, and `WEBSITE_API_KEY` is the secret that website sends (header `X-Website-Key`) to read `/api/v1/public/*`; set the same value as `CRM_WEBSITE_KEY` in the website's environment.

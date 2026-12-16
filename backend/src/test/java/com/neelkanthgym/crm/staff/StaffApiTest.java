@@ -42,6 +42,20 @@ class StaffApiTest extends IntegrationTest {
     }
 
     @Test
+    void websiteOnlyPeopleNeedNoPhoneAndGetAGeneratedUsername() throws Exception {
+        Map<String, Object> body = map("fullName", "Sam Kumar", "roles", List.of("TRAINER"),
+                "locationIds", List.of(lnx.getId()), "loginEnabled", false);
+        create(superAdmin(), body).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.username").value("sam.kumar"))
+                .andExpect(jsonPath("$.phone").doesNotExist());
+        // a second person with the same name, and one with a blank phone, do not collide
+        body.put("phone", "  ");
+        create(superAdmin(), body).andExpect(status().isCreated()).andExpect(jsonPath("$.username").value("sam.kumar2"));
+        body.put("fullName", "Al");
+        create(superAdmin(), body).andExpect(status().isCreated()).andExpect(jsonPath("$.username").value("staff"));
+    }
+
+    @Test
     void omittingLoginEnabledGivesAClearFieldError() throws Exception {
         Map<String, Object> body = validBody();
         body.remove("loginEnabled");

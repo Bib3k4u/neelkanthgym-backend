@@ -15,7 +15,7 @@ const FIELDS = ["username", "phone", "email", "fullName", "bio"] as const;
 function toValues(s: Staff): StaffProfileValues {
   return {
     username: s.username,
-    phone: s.phone,
+    phone: s.phone ?? "",
     email: s.email ?? "",
     fullName: s.fullName ?? "",
     bio: s.bio ?? "",
@@ -71,7 +71,7 @@ export function StaffProfileForm({ staff }: { staff: Staff }) {
             name="phone"
             control={control}
             render={({ field }) => (
-              <PhoneField label="Phone" required value={field.value} onChange={field.onChange} onBlur={field.onBlur} error={errors.phone?.message} />
+              <PhoneField label="Phone" hint="Optional" value={field.value} onChange={field.onChange} onBlur={field.onBlur} error={errors.phone?.message} />
             )}
           />
           <TextField

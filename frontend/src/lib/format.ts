@@ -55,7 +55,10 @@ export function formatDateTime(iso: string): string {
 }
 
 /** "+919810642646" -> "+91 98106 42646"; other countries use their own grouping ("+971 50 123 4567"). */
-export function formatPhone(e164: string): string {
+export function formatPhone(e164?: string): string {
+  if (!e164) {
+    return "No phone";
+  }
   return parsePhoneNumberFromString(e164)?.formatInternational() ?? e164;
 }
 

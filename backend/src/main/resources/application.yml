@@ -80,4 +80,5 @@ app:
   media:
     cloudinary-url: ${CLOUDINARY_URL:}
   public-site:
+    api-key: ${WEBSITE_API_KEY:}
     cors-allowed-origins: ${PUBLIC_CORS_ORIGINS:https://neelkanthgym.in,https://www.neelkanthgym.in,http://localhost:3000}

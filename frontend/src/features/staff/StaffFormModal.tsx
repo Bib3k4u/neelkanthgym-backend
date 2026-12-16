@@ -70,12 +70,12 @@ function StaffFormDialog({ onClose }: { onClose: () => void }) {
       <form id="staff-form" onSubmit={onSubmit} noValidate className="space-y-5">
         <FormError message={formError} />
         <div className="grid gap-5 sm:grid-cols-2">
-          <TextField label="Username" required autoComplete="off" error={errors.username?.message} hint="Lowercase, e.g. sam.coach" {...register("username")} />
+          <TextField label="Username" autoComplete="off" error={errors.username?.message} hint="Optional: made from the name if left empty" {...register("username")} />
           <Controller
             name="phone"
             control={control}
             render={({ field }) => (
-              <PhoneField label="Phone" required value={field.value} onChange={field.onChange} onBlur={field.onBlur} error={errors.phone?.message} />
+              <PhoneField label="Phone" hint="Optional" value={field.value} onChange={field.onChange} onBlur={field.onBlur} error={errors.phone?.message} />
             )}
           />
           <TextField label="Full name" error={errors.fullName?.message} {...register("fullName")} />

@@ -21,16 +21,20 @@ import java.util.TreeSet;
 public final class StaffDtos {
 
     private static final String USERNAME = "^[A-Za-z0-9._-]{3,32}$";
+    private static final String USERNAME_OR_BLANK = "^([A-Za-z0-9._-]{3,32})?$";
     private static final String USERNAME_MSG = "Username must be 3-32 characters: letters, digits, dot, dash, underscore";
     private static final String HTTPS = "^https://\\S+$";
 
     private StaffDtos() {
     }
 
-    /** SuperAdmin creates a staff member. Email is optional unless login is enabled. */
+    /**
+     * SuperAdmin creates a staff member. Email is optional unless login is enabled. Phone is optional (a coach
+     * who only appears on the website needs none) and a blank username is generated from the name.
+     */
     public record CreateStaffRequest(
-            @NotBlank @Pattern(regexp = USERNAME, message = USERNAME_MSG) String username,
-            @NotBlank @Size(max = 20) String phone,
+            @Pattern(regexp = USERNAME_OR_BLANK, message = USERNAME_MSG) String username,
+            @Size(max = 20) String phone,
             @Email @Size(max = 254) String email,
             @Size(max = 120) String fullName,
             @NotEmpty Set<Role> roles,
@@ -41,7 +45,7 @@ public final class StaffDtos {
     /** Replaces the editable profile fields. Send null/blank to clear an optional field. */
     public record UpdateStaffProfileRequest(
             @NotBlank @Pattern(regexp = USERNAME, message = USERNAME_MSG) String username,
-            @NotBlank @Size(max = 20) String phone,
+            @Size(max = 20) String phone,
             @Email @Size(max = 254) String email,
             @Size(max = 120) String fullName,
             @Size(max = 1000) String bio,
@@ -64,11 +68,13 @@ public final class StaffDtos {
             @Size(max = 500) @Pattern(regexp = HTTPS, message = "Must be an https URL") String photoUrl) {
     }
 
-    /** Whether and how a person appears on the public website. */
+    /** Whether and how a person appears on the public website. A non-blank {@code fullName} renames them. */
     public record WebsiteProfileRequest(
+            @Size(max = 120) String fullName,
             @NotNull Boolean showOnWebsite,
             @Size(max = 80) String title,
-            @Min(0) @Max(9999) Integer order) {
+            @Min(0) @Max(9999) Integer order,
+            Boolean owner) {
     }
 
     public record StaffResponse(
@@ -83,6 +89,7 @@ public final class StaffDtos {
             boolean showOnWebsite,
             String websiteTitle,
             int websiteOrder,
+            boolean owner,
             boolean loginEnabled,
             boolean active,
             Instant lastLoginAt,
@@ -98,7 +105,7 @@ public final class StaffDtos {
             return new StaffResponse(
                     s.getId(), s.getUsername(), s.getPhone(), s.getEmail(), s.getFullName(), s.getPhotoUrl(),
                     s.getBio(), s.getPhotoPublicId() != null, s.isShowOnWebsite(), s.getWebsiteTitle(),
-                    s.getWebsiteOrder(), s.isLoginEnabled(), s.isActive(), s.getLastLoginAt(),
+                    s.getWebsiteOrder(), s.isOwner(), s.isLoginEnabled(), s.isActive(), s.getLastLoginAt(),
                     new TreeSet<>(s.getRoles()), new TreeSet<>(s.getLocationIds()),
                     new TreeMap<>(s.getPermissionOverrides()),
                     new TreeSet<>(RolePermissions.effective(s.getRoles(), s.getPermissionOverrides())),

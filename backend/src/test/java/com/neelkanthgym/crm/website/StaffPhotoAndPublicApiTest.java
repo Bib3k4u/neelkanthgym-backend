@@ -25,10 +25,26 @@ class StaffPhotoAndPublicApiTest extends WebsiteTestSupport {
     }
 
     private ResultActions website(Staff caller, Staff target, boolean show, String title, Integer order) throws Exception {
+        return website(caller, target, show, title, order, null);
+    }
+
+    private ResultActions website(Staff caller, Staff target, boolean show, String title, Integer order, Boolean owner) throws Exception {
         Map<String, Object> m = map("showOnWebsite", show, "title", title);
         m.put("order", order);
+        m.put("owner", owner);
         return mvc.perform(put("/api/v1/staff/" + target.getId() + "/website").header(HttpHeaders.AUTHORIZATION, bearer(caller))
                 .contentType(MediaType.APPLICATION_JSON).content(body(m)));
+    }
+
+    @Test
+    void websiteManagersCanRenameAPersonThroughTheWebsiteEndpoint() throws Exception {
+        Staff t = trainer(lnx);
+        mvc.perform(put("/api/v1/staff/" + t.getId() + "/website").header(HttpHeaders.AUTHORIZATION, bearer(superAdmin()))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body(map("fullName", "  Hemant Verma ", "showOnWebsite", true, "title", "Instructor"))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.fullName").value("Hemant Verma"));
+        // omitted name leaves it alone
+        website(superAdmin(), t, true, "Instructor", null).andExpect(jsonPath("$.fullName").value("Hemant Verma"));
     }
 
     @Test
@@ -109,11 +125,11 @@ class StaffPhotoAndPublicApiTest extends WebsiteTestSupport {
             staffRepository.saveAndFlush(s);
         }
         setPhoto("/api/v1/staff/" + lnxTrainer.getId() + "/photo", owner, "neelkanthgym/staff/t1").andExpect(status().isOk());
-        website(owner, owner, true, "Founder", 1).andExpect(status().isOk());
+        website(owner, owner, true, "Founder", 1, true).andExpect(status().isOk()).andExpect(jsonPath("$.owner").value(true));
         website(owner, lnxTrainer, true, "Head Trainer", 5).andExpect(status().isOk()).andExpect(jsonPath("$.showOnWebsite").value(true));
         website(owner, mdvTrainer, true, null, null).andExpect(status().isOk());
 
-        String json = mvc.perform(get("/api/v1/public/team?location=LNX"))
+        String json = mvc.perform(get("/api/v1/public/team?location=LNX").header("X-Website-Key", "test-website-key"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("max-age=60")))
                 .andExpect(jsonPath("$.team.length()").value(2))
@@ -125,8 +141,8 @@ class StaffPhotoAndPublicApiTest extends WebsiteTestSupport {
                 .andReturn().getResponse().getContentAsString();
         assertThat(json).doesNotContain(lnxTrainer.getPhone()).doesNotContain(lnxTrainer.getEmail())
                 .doesNotContain(lnxTrainer.getUsername()).doesNotContain(lnxTrainer.getId().toString());
-        mvc.perform(get("/api/v1/public/team?location=MDV")).andExpect(jsonPath("$.team.length()").value(2));
-        mvc.perform(get("/api/v1/public/team")).andExpect(jsonPath("$.team.length()").value(3));
+        mvc.perform(get("/api/v1/public/team?location=MDV").header("X-Website-Key", "test-website-key")).andExpect(jsonPath("$.team.length()").value(2));
+        mvc.perform(get("/api/v1/public/team").header("X-Website-Key", "test-website-key")).andExpect(jsonPath("$.team.length()").value(3));
     }
 
     @Test
@@ -139,7 +155,7 @@ class StaffPhotoAndPublicApiTest extends WebsiteTestSupport {
         website(locationAdmin(mdv), t, true, "Coach", null).andExpect(status().isForbidden());
         website(locationAdmin(lnx), t, true, "Coach", null).andExpect(status().isOk());
         website(superAdmin(), t, false, "", null).andExpect(status().isOk());
-        mvc.perform(get("/api/v1/public/team?location=LNX")).andExpect(jsonPath("$.team.length()").value(0));
+        mvc.perform(get("/api/v1/public/team?location=LNX").header("X-Website-Key", "test-website-key")).andExpect(jsonPath("$.team.length()").value(0));
     }
 
     @Test
@@ -148,11 +164,11 @@ class StaffPhotoAndPublicApiTest extends WebsiteTestSupport {
         t.setFullName("Gone Soon");
         t.setShowOnWebsite(true);
         staffRepository.saveAndFlush(t);
-        mvc.perform(get("/api/v1/public/team?location=LNX")).andExpect(jsonPath("$.team.length()").value(1));
+        mvc.perform(get("/api/v1/public/team?location=LNX").header("X-Website-Key", "test-website-key")).andExpect(jsonPath("$.team.length()").value(1));
         Staff fresh = staffRepository.findById(t.getId()).orElseThrow();
         fresh.setActive(false);
         staffRepository.saveAndFlush(fresh);
-        mvc.perform(get("/api/v1/public/team?location=LNX")).andExpect(jsonPath("$.team.length()").value(0));
+        mvc.perform(get("/api/v1/public/team?location=LNX").header("X-Website-Key", "test-website-key")).andExpect(jsonPath("$.team.length()").value(0));
     }
 
     @Test
@@ -165,7 +181,7 @@ class StaffPhotoAndPublicApiTest extends WebsiteTestSupport {
         mvc.perform(put("/api/v1/gallery/" + hidden).header(HttpHeaders.AUTHORIZATION, bearer(owner))
                 .contentType(MediaType.APPLICATION_JSON).content(body(map("published", false, "locationId", lnx.getId())))).andExpect(status().isOk());
 
-        String json = mvc.perform(get("/api/v1/public/gallery?location=LNX"))
+        String json = mvc.perform(get("/api/v1/public/gallery?location=LNX").header("X-Website-Key", "test-website-key"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.images.length()").value(2))
                 .andExpect(jsonPath("$.images[0].caption").value("Cardio"))
@@ -173,16 +189,16 @@ class StaffPhotoAndPublicApiTest extends WebsiteTestSupport {
                 .andExpect(jsonPath("$.images[1].location").doesNotExist())
                 .andReturn().getResponse().getContentAsString();
         assertThat(json).doesNotContain("\"id\"").doesNotContain("publicId").doesNotContain("Hidden draft");
-        mvc.perform(get("/api/v1/public/gallery")).andExpect(jsonPath("$.images.length()").value(3));
+        mvc.perform(get("/api/v1/public/gallery").header("X-Website-Key", "test-website-key")).andExpect(jsonPath("$.images.length()").value(3));
     }
 
     @Test
     void publicEndpointsNeedNoSignInAndAllowTheWebsiteOriginOnly() throws Exception {
-        mvc.perform(get("/api/v1/public/gallery").header(HttpHeaders.ORIGIN, "https://neelkanthgym.in"))
+        mvc.perform(get("/api/v1/public/gallery").header("X-Website-Key", "test-website-key").header(HttpHeaders.ORIGIN, "https://neelkanthgym.in"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", "https://neelkanthgym.in"))
                 .andExpect(header().doesNotExist("Access-Control-Allow-Credentials"));
-        mvc.perform(get("/api/v1/public/notices").header(HttpHeaders.ORIGIN, "https://evil.example"))
+        mvc.perform(get("/api/v1/public/notices").header("X-Website-Key", "test-website-key").header(HttpHeaders.ORIGIN, "https://evil.example"))
                 .andExpect(status().isForbidden());
         mvc.perform(options("/api/v1/public/team").header(HttpHeaders.ORIGIN, "https://neelkanthgym.in")
                         .header("Access-Control-Request-Method", "GET"))
@@ -192,5 +208,43 @@ class StaffPhotoAndPublicApiTest extends WebsiteTestSupport {
                         .header("Access-Control-Request-Method", "GET"))
                 .andExpect(status().isForbidden());
         mvc.perform(get("/api/v1/gallery")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void publicEndpointsRequireTheWebsiteKey() throws Exception {
+        mvc.perform(get("/api/v1/public/team")).andExpect(status().isUnauthorized())
+                .andExpect(header().string("Cache-Control", "no-store"));
+        mvc.perform(get("/api/v1/public/gallery").header("X-Website-Key", "wrong")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/public/notices").header("X-Website-Key", "")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/public/notices").header("X-Website-Key", "test-website-key")).andExpect(status().isOk());
+        // the browser preflight for the key header is allowed for the website origin only
+        mvc.perform(options("/api/v1/public/team").header(HttpHeaders.ORIGIN, "https://neelkanthgym.in")
+                        .header("Access-Control-Request-Method", "GET")
+                        .header("Access-Control-Request-Headers", "x-website-key"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void thereIsOneOwnerAndItIsNotJustAnySuperAdmin() throws Exception {
+        Staff first = superAdmin();
+        Staff second = superAdmin();
+        for (Staff s : new Staff[] {first, second}) {
+            jdbc.update("update staff set full_name = ? where id = ?", "Person " + s.getUsername(), s.getId());
+        }
+        website(first, first, true, "Owner", 1, true).andExpect(jsonPath("$.owner").value(true));
+        // the other SuperAdmin shows on the website only when chosen, and is not the owner
+        website(first, second, true, "Partner", 2).andExpect(jsonPath("$.owner").value(false));
+        String team = mvc.perform(get("/api/v1/public/team?location=LNX").header("X-Website-Key", "test-website-key"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(team).contains("\"owner\":true");
+        assertThat(team.split("\"owner\":true", -1).length - 1).isEqualTo(1);
+        // naming a new owner moves the title
+        website(first, second, true, "Owner", 1, true).andExpect(jsonPath("$.owner").value(true));
+        mvc.perform(get("/api/v1/staff/" + first.getId()).header(HttpHeaders.AUTHORIZATION, bearer(first)))
+                .andExpect(jsonPath("$.owner").value(false));
+        // a branch admin cannot name the owner
+        Staff admin = locationAdmin(lnx);
+        jdbc.update("update staff set full_name = 'Branch Admin' where id = ?", admin.getId());
+        website(admin, admin, true, "Boss", 3, true).andExpect(status().isForbidden());
     }
 }

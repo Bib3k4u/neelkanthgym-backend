@@ -72,10 +72,27 @@ public class StaffPhotoService {
         Staff staff = find(id);
         assertWebsiteManager(staff);
         String title = req.title() == null || req.title().isBlank() ? null : req.title().trim();
+        Map<String, Object> before = websiteSnapshot(staff);
+        if (req.fullName() != null && !req.fullName().isBlank()) {
+            staff.setFullName(req.fullName().trim());
+        }
         if (req.showOnWebsite() && (staff.getFullName() == null || staff.getFullName().isBlank())) {
             throw ApiException.rule("Add the person's full name before showing them on the website");
         }
-        Map<String, Object> before = websiteSnapshot(staff);
+        if (req.owner() != null && req.owner() != staff.isOwner()) {
+            if (!currentUser.require().isSuperAdmin()) {
+                throw ApiException.forbidden("Only a SuperAdmin can say who the owner is");
+            }
+            if (req.owner()) {
+                // there is one owner: whoever held the title gives it up
+                for (Staff previous : repository.findAllByOwnerTrueAndIdNot(id)) {
+                    previous.setOwner(false);
+                    repository.saveAndFlush(previous);
+                    audit.record("STAFF_WEBSITE_CHANGED", ENTITY, previous.getId(), null, Map.of("owner", true), Map.of("owner", false));
+                }
+            }
+            staff.setOwner(req.owner());
+        }
         staff.setShowOnWebsite(req.showOnWebsite());
         staff.setWebsiteTitle(title);
         if (req.order() != null) {
@@ -120,9 +137,11 @@ public class StaffPhotoService {
 
     private static Map<String, Object> websiteSnapshot(Staff s) {
         Map<String, Object> m = new LinkedHashMap<>();
+        m.put("fullName", s.getFullName());
         m.put("showOnWebsite", s.isShowOnWebsite());
         m.put("websiteTitle", s.getWebsiteTitle());
         m.put("websiteOrder", s.getWebsiteOrder());
+        m.put("owner", s.isOwner());
         return m;
     }
 }

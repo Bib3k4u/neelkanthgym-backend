@@ -34,7 +34,7 @@ class NoticeApiTest extends WebsiteTestSupport {
     }
 
     private ResultActions publicNotices(String query) throws Exception {
-        return mvc.perform(get("/api/v1/public/notices" + query));
+        return mvc.perform(get("/api/v1/public/notices" + query).header("X-Website-Key", "test-website-key"));
     }
 
     @Test

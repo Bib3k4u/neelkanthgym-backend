@@ -1,14 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
-import { LuGlobe, LuUsers } from "react-icons/lu";
+import { LuGlobe, LuPlus, LuTrash2, LuUsers } from "react-icons/lu";
 import { Badge, Button, Card, CardHeader, EmptyState, ErrorState, FilterSelect, ListSkeleton } from "@/components/ui";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { PhotoUploader } from "@/features/media/PhotoUploader";
+import { DeleteStaffDialog } from "@/features/staff/DeleteStaffDialog";
 import { useRemoveStaffPhoto, useSetStaffPhoto, useStaffList } from "@/features/staff/hooks";
 import { errorMessage } from "@/lib/api/errors";
 import type { Location, Staff } from "@/lib/api/types";
+import { AddTeamMemberModal } from "./AddTeamMemberModal";
 import { WebsiteDetailsModal } from "./WebsiteDetailsModal";
 
 /** Add, replace or remove the photos of the owner and the team, and choose who the website shows. */
@@ -16,15 +17,17 @@ export function TeamPhotos({ locations }: { locations: Location[] }) {
   const { can } = useAuth();
   const [filter, setFilter] = useState("");
   const [editing, setEditing] = useState<Staff | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [deleting, setDeleting] = useState<Staff | null>(null);
   const staff = useStaffList({ active: true, size: 100 }, can("STAFF_VIEW"));
 
   const people = useMemo(() => {
     const all = staff.data?.content ?? [];
-    // The owner (a Super admin) works at every branch, so stays visible when a branch is chosen.
-    const filtered = filter ? all.filter((s) => s.roles.includes("SUPER_ADMIN") || s.locationIds.includes(filter)) : all;
+    // The owner works at every branch, so stays visible when a branch is chosen.
+    const filtered = filter ? all.filter((s) => s.owner || s.locationIds.includes(filter)) : all;
     return [...filtered].sort(
       (a, b) =>
-        Number(b.roles.includes("SUPER_ADMIN")) - Number(a.roles.includes("SUPER_ADMIN")) ||
+        Number(b.owner) - Number(a.owner) ||
         Number(b.showOnWebsite) - Number(a.showOnWebsite) ||
         a.websiteOrder - b.websiteOrder ||
         (a.fullName ?? a.username).localeCompare(b.fullName ?? b.username),
@@ -50,9 +53,9 @@ export function TeamPhotos({ locations }: { locations: Location[] }) {
                 </FilterSelect>
               )}
               {can("STAFF_MANAGE") && (
-                <Link href="/staff" className="inline-flex h-10 items-center justify-center rounded-full border border-line px-5 text-sm font-semibold whitespace-nowrap hover:bg-glass">
-                  Add a person in Staff
-                </Link>
+                <Button icon={<LuPlus className="size-4" />} onClick={() => setAdding(true)}>
+                  Add team member
+                </Button>
               )}
             </div>
           }
@@ -64,25 +67,27 @@ export function TeamPhotos({ locations }: { locations: Location[] }) {
         ) : staff.isError ? (
           <ErrorState message={errorMessage(staff.error)} onRetry={() => void staff.refetch()} />
         ) : people.length === 0 ? (
-          <EmptyState icon={<LuUsers />} title="No team members here yet" description="Add staff first, then come back to give them a photo." />
+          <EmptyState icon={<LuUsers />} title="No team members here yet" description="Add a team member, then give them a photo." />
         ) : (
           <ul className={`grid grid-cols-1 gap-4 lg:grid-cols-2 ${staff.isFetching && !staff.isPending ? "opacity-90" : ""}`}>
             {people.map((s) => (
-              <MemberCard key={s.id} staff={s} locations={locations} onEdit={() => setEditing(s)} />
+              <MemberCard key={s.id} staff={s} locations={locations} onEdit={() => setEditing(s)} onDelete={can("STAFF_MANAGE") ? () => setDeleting(s) : undefined} />
             ))}
           </ul>
         )}
       </Card>
-      <WebsiteDetailsModal key={editing?.id ?? "none"} staff={editing} onClose={() => setEditing(null)} />
+      <WebsiteDetailsModal key={editing ? `${editing.id}-${editing.version}` : "none"} staff={editing} onClose={() => setEditing(null)} />
+      <AddTeamMemberModal open={adding} onClose={() => setAdding(false)} defaultLocationId={filter || (locations.length === 1 ? locations[0]?.id : undefined)} />
+      <DeleteStaffDialog staff={deleting ? { id: deleting.id, name: deleting.fullName ?? deleting.username } : null} onClose={() => setDeleting(null)} />
     </>
   );
 }
 
-function MemberCard({ staff, locations, onEdit }: { staff: Staff; locations: Location[]; onEdit: () => void }) {
+function MemberCard({ staff, locations, onEdit, onDelete }: { staff: Staff; locations: Location[]; onEdit: () => void; onDelete?: () => void }) {
   const setPhoto = useSetStaffPhoto(staff.id);
   const removePhoto = useRemoveStaffPhoto(staff.id);
   const name = staff.fullName ?? staff.username;
-  const isOwner = staff.roles.includes("SUPER_ADMIN");
+  const isOwner = staff.owner;
   const places = isOwner ? "Every branch" : staff.locationIds.map((id) => locations.find((l) => l.id === id)?.name).filter(Boolean).join(", ");
 
   return (
@@ -107,10 +112,15 @@ function MemberCard({ staff, locations, onEdit }: { staff: Staff; locations: Loc
         onRemove={() => removePhoto.mutateAsync()}
         removing={removePhoto.isPending}
       />
-      <div className="mt-4 border-t border-line pt-3">
+      <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-3">
         <Button variant="ghost" size="sm" icon={<LuGlobe className="size-4" />} onClick={onEdit}>
-          Website details
+          Edit details
         </Button>
+        {onDelete && !staff.roles.includes("SUPER_ADMIN") && (
+          <Button variant="ghost" size="sm" icon={<LuTrash2 className="size-4" />} onClick={onDelete}>
+            Delete
+          </Button>
+        )}
       </div>
     </li>
   );

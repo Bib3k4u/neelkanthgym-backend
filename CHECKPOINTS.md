@@ -183,7 +183,7 @@ Living progress file. Work proceeds **one checkpoint at a time**. A checkpoint i
 - [x] Gallery page has a second tab, **Team photos**: every owner/staff member as a card with add, replace and remove photo, plus "Website details" (show, title, position). Branch admins manage their own branch's people; the owner's photo is managed by the owner. The public team API flags the owner (`owner: true`) so the site can show the owner portrait separately from the trainers
 - [x] "Our team" on the website: `Show in team`, title and order per person (`PUT /staff/{id}/website`); the SuperAdmin (owner) shows for every branch
 - [x] Gallery (`/gallery`): multi-photo upload with drag and drop, captions, alt text, hide/show, reorder, delete; per branch or for every branch (every-branch photos are SuperAdmin only); every change audited
-- [x] Public read-only API (no sign-in, GET only, `Cache-Control: public, max-age=60`): `/api/v1/public/gallery`, `/team`, `/notices`, each with optional `?location=LNX`. No ids, phones, emails or member data; CORS only for `PUBLIC_CORS_ORIGINS`, without credentials
+- [x] Public read-only API (no staff sign-in but needs the website key in `X-Website-Key` = `WEBSITE_API_KEY`; GET only, `Cache-Control: public, max-age=60`): `/api/v1/public/gallery`, `/team`, `/notices`, each with optional `?location=LNX`. No ids, phones, emails or member data; CORS only for `PUBLIC_CORS_ORIGINS`, without credentials
 - [x] A branch that has website photos or notices cannot be deleted until they are removed
 - [x] Without `CLOUDINARY_URL` everything else works; photo/gallery uploads answer a clear "image storage is not set up yet" (503, code `MEDIA_NOT_CONFIGURED`)
 - **Settings** (`backend/.env`): `CLOUDINARY_URL=cloudinary://API_KEY:API_SECRET@CLOUD_NAME` and `PUBLIC_CORS_ORIGINS=https://neelkanthgym.in,https://www.neelkanthgym.in` (comma separated). New migration: V11.
@@ -196,6 +196,12 @@ Living progress file. Work proceeds **one checkpoint at a time**. A checkpoint i
 - [x] Live notices appear on the website through `GET /api/v1/public/notices?location=LNX` (own branch plus every-branch notices)
 - Not included yet: WhatsApp broadcast of notices to members (WhatsApp is out of scope for now).
 - **DoD:** 9 backend tests (lifecycle, date window, scoping, validation, audit, public visibility).
+
+## Website integration ✅
+- [x] The public website (repo `neelkanthgym`) shows the owner, each branch's coaches, a mixed-layout gallery per branch and live notices, read **on its server** from `/api/v1/public/*`. The endpoints need the shared key in header `X-Website-Key` (= `WEBSITE_API_KEY` on the CRM, `CRM_WEBSITE_KEY` on the website); with no key set they answer 401. The website's origin stays in `PUBLIC_CORS_ORIGINS`. If the CRM is unreachable the website falls back to its built-in team and hides gallery and notices
+- [x] **Owner** is its own flag (V13, one person only, a SuperAdmin sets it; naming a new one moves the title), independent of the SuperAdmin role. The owner appears on every branch
+- [x] **Team members** (Gallery → Team photos): add (name, title, branch; no phone and no sign-in), edit name/title/position/visibility/owner, add/replace/remove photo, delete. Staff phone is now optional (V12) and a blank username is generated from the name
+- Settings: `WEBSITE_API_KEY` (server `crm.env`, kept by `make-env.sh`). Tests: 209 backend, 58 frontend, browser suites for team/staff/website
 
 ## Deployment (started during CP12) ✅ backend live
 - [x] Backend runs on Oracle Cloud Always Free (Chicago): 1 OCPU / 6 GB ARM, Ubuntu 24.04, Java 25, PostgreSQL 17 on the same server, Caddy for HTTPS at **https://api.neelkanthgym.in** (see `deploy/oracle/README.md`)

@@ -54,12 +54,12 @@ public class PublicWebsiteService {
                 .toList();
     }
 
-    /** The owner (a SuperAdmin, who works at every branch) appears for every branch. */
+    /** The owner (the one person marked as such, who works at every branch) appears for every branch. */
     public List<PublicTeamMember> team(String locationCode) {
         UUID branch = resolve(locationCode);
         return staff.findAllByShowOnWebsiteTrueAndActiveTrueOrderByWebsiteOrderAscFullNameAsc().stream()
                 .filter(s -> s.getFullName() != null && !s.getFullName().isBlank())
-                .filter(s -> branch == null || s.getRoles().contains(Role.SUPER_ADMIN) || s.getLocationIds().contains(branch))
+                .filter(s -> branch == null || s.isOwner() || s.getLocationIds().contains(branch))
                 .map(this::toMember)
                 .toList();
     }
@@ -68,7 +68,7 @@ public class PublicWebsiteService {
         String small = s.getPhotoPublicId() != null ? media.url(s.getPhotoPublicId(), ImageVariant.AVATAR) : s.getPhotoUrl();
         String large = s.getPhotoPublicId() != null ? media.url(s.getPhotoPublicId(), ImageVariant.PORTRAIT) : s.getPhotoUrl();
         return new PublicTeamMember(s.getFullName().trim(), s.getWebsiteTitle(), s.getBio(), small, large,
-                s.getRoles().contains(Role.SUPER_ADMIN));
+                s.isOwner());
     }
 
     private UUID resolve(String code) {

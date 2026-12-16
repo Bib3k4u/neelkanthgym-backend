@@ -107,7 +107,7 @@ public class SecurityConfig {
         CorsConfiguration publicCfg = new CorsConfiguration();
         publicCfg.setAllowedOrigins(props.publicSite().corsAllowedOrigins());
         publicCfg.setAllowedMethods(List.of("GET", "HEAD", "OPTIONS"));
-        publicCfg.setAllowedHeaders(List.of("Content-Type"));
+        publicCfg.setAllowedHeaders(List.of("Content-Type", PublicSiteKeyFilter.HEADER));
         publicCfg.setAllowCredentials(false);
         publicCfg.setMaxAge(3600L);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

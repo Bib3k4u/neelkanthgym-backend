@@ -40,9 +40,13 @@ public class Staff extends BaseEntity {
     @Column(nullable = false, length = 32)
     private String username;
 
-    /** E.164, unique among live staff. */
-    @Column(nullable = false, length = 16)
+    /** E.164, unique among live staff. Empty for people who only appear on the website. */
+    @Column(length = 16)
     private String phone;
+
+    /** The gym's owner, shown as such on the website. At most one person; independent of the SuperAdmin role. */
+    @Column(name = "is_owner", nullable = false)
+    private boolean owner;
 
     /** Also the Google account used to sign in. Optional unless login is enabled. */
     @Column(length = 254)

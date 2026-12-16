@@ -40,7 +40,8 @@ export interface Page<T> {
 export interface Staff {
   id: string;
   username: string;
-  phone: string;
+  /** Missing for people who only appear on the website. */
+  phone?: string;
   email?: string;
   fullName?: string;
   photoUrl?: string;
@@ -50,6 +51,8 @@ export interface Staff {
   showOnWebsite: boolean;
   websiteTitle?: string;
   websiteOrder: number;
+  /** The gym's owner (one person), shown as such on the website. Not the same as being a Super admin. */
+  owner: boolean;
   loginEnabled: boolean;
   active: boolean;
   lastLoginAt?: string;

@@ -41,8 +41,11 @@ public record AppProperties(
     public record Media(String cloudinaryUrl) {
     }
 
-    /** The website that reads the unauthenticated /api/v1/public endpoints. */
-    public record PublicSite(List<String> corsAllowedOrigins) {
+    /**
+     * The website that reads /api/v1/public. It must send {@code apiKey} in X-Website-Key; with no key set
+     * those endpoints answer 401 to everyone.
+     */
+    public record PublicSite(List<String> corsAllowedOrigins, String apiKey) {
         public PublicSite {
             corsAllowedOrigins = corsAllowedOrigins == null ? List.of() : List.copyOf(corsAllowedOrigins);
         }

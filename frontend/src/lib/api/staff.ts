@@ -12,8 +12,9 @@ export interface StaffSearch {
 }
 
 export interface CreateStaffInput {
-  username: string;
-  phone: string;
+  /** Left out, it is generated from the full name. */
+  username?: string;
+  phone?: string;
   email?: string;
   fullName?: string;
   roles: Role[];
@@ -23,7 +24,7 @@ export interface CreateStaffInput {
 
 export interface UpdateStaffProfileInput {
   username: string;
-  phone: string;
+  phone?: string;
   email?: string;
   fullName?: string;
   bio?: string;
@@ -43,6 +44,9 @@ export interface UpdateSelfProfileInput {
 }
 
 export interface WebsiteProfileInput {
+  fullName?: string;
+  /** Only a Super admin can send this; naming a new owner replaces the old one. */
+  owner?: boolean;
   showOnWebsite: boolean;
   title?: string;
   order?: number;

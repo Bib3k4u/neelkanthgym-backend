@@ -17,4 +17,5 @@ app:
   media:
     cloudinary-url: cloudinary://testkey:testsecret@testcloud
   public-site:
+    api-key: test-website-key
     cors-allowed-origins: https://neelkanthgym.in

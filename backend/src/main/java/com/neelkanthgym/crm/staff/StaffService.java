@@ -57,9 +57,10 @@ public class StaffService {
     @Transactional
     public StaffResponse create(CreateStaffRequest req) {
         Staff staff = new Staff();
-        String username = normalizeUsername(req.username());
-        String phone = PhoneNumbers.normalize(req.phone());
+        String phone = normalizePhone(req.phone());
         String email = normalizeEmail(req.email());
+        String username = req.username() == null || req.username().isBlank()
+                ? generateUsername(req.fullName(), phone) : normalizeUsername(req.username());
         assertUnique(null, username, phone, email);
 
         Set<UUID> locationIds = req.locationIds() == null ? Set.of() : req.locationIds();
@@ -133,7 +134,7 @@ public class StaffService {
     public StaffResponse updateProfile(UUID id, UpdateStaffProfileRequest req) {
         Staff staff = find(id);
         String username = normalizeUsername(req.username());
-        String phone = PhoneNumbers.normalize(req.phone());
+        String phone = normalizePhone(req.phone());
         String email = normalizeEmail(req.email());
         assertUnique(id, username, phone, email);
         if (staff.isLoginEnabled() && email == null) {
@@ -280,10 +281,12 @@ public class StaffService {
         if (usernameTaken) {
             throw ApiException.duplicate("Username is already in use");
         }
-        boolean phoneTaken = selfId == null
-                ? repository.existsByPhone(phone) : repository.existsByPhoneAndIdNot(phone, selfId);
-        if (phoneTaken) {
-            throw ApiException.duplicate("Phone number is already in use");
+        if (phone != null) {
+            boolean phoneTaken = selfId == null
+                    ? repository.existsByPhone(phone) : repository.existsByPhoneAndIdNot(phone, selfId);
+            if (phoneTaken) {
+                throw ApiException.duplicate("Phone number is already in use");
+            }
         }
         if (email != null) {
             boolean emailTaken = selfId == null
@@ -304,6 +307,27 @@ public class StaffService {
         if (loginEnabled && email == null) {
             throw ApiException.rule("An email (the Google account) is required to enable login");
         }
+    }
+
+    private static String normalizePhone(String raw) {
+        return raw == null || raw.isBlank() ? null : PhoneNumbers.normalize(raw);
+    }
+
+    /** "Sam Kumar" becomes sam.kumar, with a number added if that is taken. */
+    private String generateUsername(String fullName, String phone) {
+        String base = fullName == null ? "" : fullName.trim().toLowerCase()
+                .replaceAll("[^a-z0-9]+", ".").replaceAll("^\\.+|\\.+$", "");
+        if (base.length() > 26) {
+            base = base.substring(0, 26).replaceAll("\\.+$", "");
+        }
+        if (base.length() < 3) {
+            base = phone != null ? "staff" + phone.substring(phone.length() - 4) : "staff";
+        }
+        String candidate = base;
+        for (int n = 2; repository.existsByUsername(candidate); n++) {
+            candidate = base + n;
+        }
+        return candidate;
     }
 
     private static String normalizeUsername(String raw) {

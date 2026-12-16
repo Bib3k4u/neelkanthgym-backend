@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { optionalEmail, requiredPhone } from "@/lib/schemas";
+import { optionalEmail, optionalPhone } from "@/lib/schemas";
 
 export const ROLE_VALUES = ["SUPER_ADMIN", "LOCATION_ADMIN", "TRAINER"] as const;
 
-const phone = requiredPhone;
+const phone = optionalPhone;
 
 export const username = z
   .string()
@@ -27,7 +27,7 @@ export function accessRules(
 
 export const createStaffSchema = z
   .object({
-    username,
+    username: username.or(z.literal("")),
     phone,
     email: optionalEmail,
     fullName: z.string().trim().max(120),

@@ -11,6 +11,9 @@ ADMIN_ORIGIN="${ADMIN_ORIGIN:-https://admin.neelkanthgym.in}"
 get() { grep -E "^$1=" "$SRC" | tail -1 | cut -d= -f2- || true; }
 # Cloudinary's copy button gives "CLOUDINARY_URL=cloudinary://...": drop a repeated name and any quotes.
 cloud() { local v; v="$(get CLOUDINARY_URL)"; while [[ "$v" == CLOUDINARY_URL=* ]]; do v="${v#CLOUDINARY_URL=}"; done; v="${v%\"}"; v="${v#\"}"; v="${v%\'}"; v="${v#\'}"; printf '%s' "$v"; }
+# The website's shared key is kept across runs (changing it means updating the website's env too).
+KEY="$(grep -E '^WEBSITE_API_KEY=' "$OUT" 2>/dev/null | tail -1 | cut -d= -f2- || true)"
+[ -n "$KEY" ] || KEY="$(openssl rand -hex 24)"
 umask 077
 {
   echo "# Production settings for the CRM server (git-ignored). Edit, then run deploy.sh."
@@ -21,6 +24,7 @@ umask 077
   echo "CLOUDINARY_URL=$(cloud)"
   echo "CORS_ALLOWED_ORIGINS=$ADMIN_ORIGIN"
   echo "PUBLIC_CORS_ORIGINS=https://neelkanthgym.in,https://www.neelkanthgym.in"
+  echo "WEBSITE_API_KEY=$KEY"
 } > "$OUT"
 chmod 600 "$OUT"
 echo "Wrote $OUT. Which settings have a value:"

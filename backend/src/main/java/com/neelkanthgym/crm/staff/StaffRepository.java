@@ -14,6 +14,8 @@ public interface StaffRepository extends JpaRepository<Staff, UUID>, JpaSpecific
 
     boolean existsByUsernameAndIdNot(String username, UUID id);
 
+    java.util.List<Staff> findAllByOwnerTrueAndIdNot(UUID id);
+
     boolean existsByPhone(String phone);
 
     boolean existsByPhoneAndIdNot(String phone, UUID id);
