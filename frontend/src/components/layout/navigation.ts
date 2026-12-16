@@ -14,13 +14,15 @@ export interface NavTab {
 /** One entry in the sidebar and the bottom bar; its pages show as tabs at the top of each page. */
 export interface NavSection {
   label: string;
+  /** Shorter name for the phone's tab bar, where each button is narrow. */
+  short?: string;
   icon: IconType;
   tabs: NavTab[];
 }
 
 /** One list drives the sidebar, the mobile bottom bar and the page tabs. Add new modules here. */
 export const NAV_SECTIONS: NavSection[] = [
-  { label: "Dashboard", icon: LuLayoutDashboard, tabs: [{ label: "Dashboard", href: "/dashboard" }] },
+  { label: "Dashboard", short: "Home", icon: LuLayoutDashboard, tabs: [{ label: "Dashboard", href: "/dashboard" }] },
   {
     label: "People",
     icon: LuUsers,

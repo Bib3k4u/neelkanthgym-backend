@@ -13,7 +13,7 @@ export function SectionTabs({ section, pathname }: { section: VisibleSection; pa
     return null;
   }
   return (
-    <nav aria-label={`${section.label} sections`} className="-mx-4 mb-6 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+    <nav aria-label={`${section.label} sections`} className="sticky top-0 z-20 -mx-4 mb-4 -mt-5 overflow-x-auto sm:-mt-8 bg-background/85 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 backdrop-blur-xl [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:mt-0 lg:mb-6 lg:bg-transparent lg:p-0 lg:backdrop-blur-none [&::-webkit-scrollbar]:hidden">
       <div role="tablist" className="flex w-max min-w-full gap-2 sm:w-auto sm:min-w-0">
         {section.tabs.map((tab) => {
           const active = tab.href === pathname;
