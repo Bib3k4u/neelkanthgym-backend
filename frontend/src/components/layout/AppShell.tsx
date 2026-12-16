@@ -20,7 +20,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const section = visibleSections(can).find((s) => s.tabs.some((t) => isOnTab(pathname, t.href)));
 
   return (
-    <div className="min-h-dvh [-webkit-tap-highlight-color:transparent]">
+    <div className="min-h-dvh touch-manipulation [-webkit-tap-highlight-color:transparent] max-md:[&_:is(input,select,textarea)]:text-base">
       <Sidebar />
       <div className="lg:pl-64 print:pl-0">
         <header className="glass-bar sticky top-0 z-20 hidden h-16 items-center justify-end gap-3 px-8 lg:flex print:hidden">
