@@ -154,9 +154,9 @@ export default function DashboardPage() {
 
             {dash.data?.collections && (
               <section aria-label="Collections" className="space-y-4">
-                <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+                <div>
                   <div
-                    className="inline-flex gap-2"
+                    className="flex flex-wrap gap-2"
                     role="group"
                     aria-label="Filter collections by payment mode"
                   >

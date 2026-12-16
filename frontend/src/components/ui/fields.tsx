@@ -7,7 +7,7 @@ import { sanitizeMoney } from "@/lib/inputs";
 
 /** Shared control styling so every input, select and textarea looks and sizes the same. */
 export const controlStyles =
-  "w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-foreground transition placeholder:text-muted/70 focus:border-accent-ink focus:outline-none focus-visible:outline-none disabled:opacity-60 aria-[invalid=true]:border-danger";
+  "w-full min-w-0 max-w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-foreground transition placeholder:text-muted/70 focus:border-accent-ink focus:outline-none focus-visible:outline-none disabled:opacity-60 aria-[invalid=true]:border-danger";
 
 export interface FieldFrameProps {
   label: string;

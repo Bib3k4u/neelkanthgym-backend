@@ -16,6 +16,9 @@ export const metadata: Metadata = {
   title: { default: "Neelkanth Gym Admin", template: "%s | Neelkanth Gym Admin" },
   description: "Staff and admin console for Neelkanth Gym.",
   applicationName: "Neelkanth Gym Admin",
+  // Opens full screen, like an app, when added to the home screen on a phone.
+  appleWebApp: { capable: true, title: "Neelkanth", statusBarStyle: "black" },
+  formatDetection: { telephone: false },
   // This is a private staff tool: keep it out of search engines.
   robots: { index: false, follow: false },
 };

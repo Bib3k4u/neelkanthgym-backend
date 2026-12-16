@@ -89,7 +89,7 @@ const newKey = () => ++lastKey;
 
 // On a phone each member is a card of big, labelled fields; from the lg breakpoint they line up as spreadsheet rows.
 const cell =
-  "h-11 w-full rounded-xl border border-line bg-glass px-3 text-base outline-none transition focus:border-accent lg:h-9 lg:rounded-lg lg:border-transparent lg:bg-transparent lg:px-2 lg:text-sm lg:hover:border-line lg:focus:bg-glass";
+  "h-11 w-full min-w-0 max-w-full rounded-xl border border-line bg-glass px-3 text-base outline-none transition focus:border-accent lg:h-9 lg:rounded-lg lg:border-transparent lg:bg-transparent lg:px-2 lg:text-sm lg:hover:border-line lg:focus:bg-glass";
 const GRID =
   "lg:grid lg:grid-cols-[1.75rem_minmax(9rem,1.5fr)_minmax(7.5rem,1fr)_minmax(7rem,1fr)_minmax(8rem,1fr)_minmax(8rem,1.1fr)_minmax(6.5rem,0.8fr)_2.25rem] lg:items-center lg:gap-1";
 
