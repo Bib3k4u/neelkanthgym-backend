@@ -224,7 +224,8 @@ Built after backend CP5 so everything built so far can be tested live. Next.js 1
 | Screen | Status |
 | --- | --- |
 | Google sign-in, session restore, auth guard | ✅ |
-| App shell (sidebar, theme toggle, user menu, mobile drawer) | ✅ |
+| App shell (sidebar on desktop, bottom tab bar on phones, theme toggle, user menu) | ✅ |
+| Navigation grouped into five sections with page tabs: People (Members, Staff, Import members), Billing (Payments, Plans & pricing), Website (Gym photos, Team photos, Notices), Dashboard, Locations | ✅ |
 | Dashboard (stats, setup checklist) | ✅ |
 | Locations (list, add, edit, activate/deactivate) | ✅ |
 | Staff (search, filters, create, profile, access, permission exceptions, remove) | ✅ |

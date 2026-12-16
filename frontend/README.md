@@ -35,7 +35,7 @@ In Google Cloud Console, the OAuth client must list `http://localhost:3000` unde
 ```
 src/app/            routes ((auth)/login, (app)/dashboard|locations|staff|plans|profile)
 src/components/ui/  design-system primitives (Button, Card, fields, Modal, Table, Toast, ...)
-src/components/layout/  AppShell, Sidebar, UserMenu, navigation.ts (one list drives the menu)
+src/components/layout/  AppShell, Sidebar, BottomNav, SectionTabs, UserMenu, navigation.ts (one list drives the sidebar, the phone tab bar and the page tabs)
 src/features/<x>/   hooks (React Query), schemas (zod), feature components
 src/lib/            api client (single-flight token refresh), formatting, permissions, forms
 ```

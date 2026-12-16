@@ -5,7 +5,6 @@ import { LuChevronLeft, LuChevronRight, LuEyeOff, LuImages, LuPencil, LuTrash2 }
 import { Badge, Card, CardHeader, ConfirmDialog, EmptyState, ErrorState, FilterSelect, IconButton, ListSkeleton, PageHeader, useToast } from "@/components/ui";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { useLocations } from "@/features/locations/hooks";
-import { TeamPhotos } from "@/features/website/TeamPhotos";
 import { GalleryEditModal } from "@/features/website/GalleryEditModal";
 import { GalleryUploader } from "@/features/website/GalleryUploader";
 import { useDeleteGalleryImage, useGallery, useReorderGallery } from "@/features/website/hooks";
@@ -17,7 +16,6 @@ export default function GalleryPage() {
   const toast = useToast();
   const isOwner = user?.roles.includes("SUPER_ADMIN") ?? false;
   const locationsQuery = useLocations();
-  const [tab, setTab] = useState<"photos" | "team">("photos");
   const [filter, setFilter] = useState("");
   const gallery = useGallery(filter || undefined);
   const reorder = useReorderGallery();
@@ -69,22 +67,8 @@ export default function GalleryPage() {
 
   return (
     <>
-      <PageHeader title="Gallery" description="The photos shown on the website: the gym, and the owner and team. Upload, replace, hide and reorder them here." />
-      <div role="tablist" aria-label="Website photos" className="mb-6 flex gap-2">
-        {([["photos", "Gym photos"], ["team", "Team photos"]] as const).map(([key, label]) => (
-          <button
-            key={key}
-            role="tab"
-            type="button"
-            aria-selected={tab === key}
-            onClick={() => setTab(key)}
-            className={`h-11 flex-1 rounded-full border px-5 text-sm font-semibold transition sm:h-10 sm:flex-none ${tab === key ? "border-accent-ink/60 bg-accent/15 text-accent-ink" : "border-line text-muted hover:bg-glass hover:text-foreground"}`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {tab === "team" ? <TeamPhotos locations={mine} /> : <div className="space-y-6">
+      <PageHeader title="Gym photos" description="The photos shown in the website gallery. Upload, replace, hide and reorder them here." />
+      <div className="space-y-6">
         <GalleryUploader locations={mine} allowAllBranches={isOwner} initialLocationId={filter || undefined} key={filter} />
 
         <Card>
@@ -162,7 +146,7 @@ export default function GalleryPage() {
             </ul>
           )}
         </Card>
-      </div>}
+      </div>
 
       <GalleryEditModal image={editing} locations={mine} allowAllBranches={isOwner} onClose={() => setEditing(null)} />
       <ConfirmDialog open={deleting !== null} onClose={() => setDeleting(null)} onConfirm={() => void confirmDelete()} loading={remove.isPending} title="Delete this photo?" confirmLabel="Delete">
