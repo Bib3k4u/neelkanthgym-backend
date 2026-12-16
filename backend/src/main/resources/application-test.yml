@@ -1,0 +1,16 @@
+# Integration tests run against a throwaway local PostgreSQL (see scripts/test-db.sh).
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:54329/crm_test}
+    username: ${TEST_DB_USER:crm_test}
+    password: ${TEST_DB_PASSWORD:crm_test}
+
+app:
+  security:
+    jwt-secret: test-secret-test-secret-test-secret-123456
+    google-client-ids: test-client-id.apps.googleusercontent.com
+    cors-allowed-origins: http://localhost:3000
+    refresh-cookie:
+      secure: false
+  bootstrap:
+    superadmin-email:

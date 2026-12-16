@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens: the same palette, fonts and dark/light themes as neelkanthgym.in.
+ * Dark is the default; light is switched with <html data-theme="light">.
+ */
+:root {
+  --background: #0a0a0a;
+  --foreground: #ffffff;
+  --surface: #121212;
+  --elevated: #1a1a1a;
+  --muted: #b5b5b0;
+  --border: #ffffff26;
+  --glass: #ffffff14;
+  --glass-strong: #ffffff1f;
+  --glass-edge: #ffffff40;
+  --accent: #f6dc3c;
+  --accent-ink: #f6dc3c;
+  --success: #3ddc97;
+  --danger: #ff6b6b;
+  --warning: #ffb020;
+  --info: #6ab7ff;
+  --on-danger: #0a0a0a;
+  --shadow: #00000080;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --background: #fafaf5;
+  --foreground: #0a0a0a;
+  --surface: #f0efe6;
+  --elevated: #ffffff;
+  --muted: #55554d;
+  --border: #0a0a0a1f;
+  --glass: #ffffffa6;
+  --glass-strong: #ffffffd9;
+  --glass-edge: #ffffffe6;
+  --accent-ink: #7a6200;
+  --success: #0f7a4d;
+  --danger: #c62f2f;
+  --warning: #8a5a00;
+  --info: #1b5fa8;
+  --on-danger: #ffffff;
+  --shadow: #0a0a0a26;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-glass: var(--glass);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-on-danger: var(--on-danger);
+  --color-ink: #0a0a0a;
+  --font-sans: var(--font-manrope);
+  --font-heading: var(--font-barlow);
+  --shadow-panel: 0 1px 0 var(--glass-edge) inset, 0 18px 40px -22px var(--shadow);
+  --shadow-pop: 0 24px 70px -20px var(--shadow);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 80px;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-manrope), Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  button,
+  summary,
+  a,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  button,
+  [role="button"],
+  select,
+  summary {
+    cursor: pointer;
+  }
+  button:disabled,
+  select:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--accent);
+    color: #0a0a0a;
+  }
+  svg {
+    flex-shrink: 0;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  dialog::backdrop {
+    background: #000000a6;
+    backdrop-filter: blur(4px);
+  }
+}
+
+@layer components {
+  /* Soft ambient glow behind everything, echoing the marketing site's aurora (static, cheap). */
+  .ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60rem 40rem at -10% -15%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+      radial-gradient(50rem 36rem at 110% 105%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
+      var(--background);
+  }
+
+  /* The one card surface used across the app. */
+  .panel {
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    box-shadow: var(--shadow-panel);
+  }
+  :root:not([data-theme="light"]) .panel {
+    background: linear-gradient(135deg, var(--glass-strong), var(--glass)), var(--surface);
+  }
+
+  .glass-bar {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+    box-shadow: inset 0 -1px 0 var(--border);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position-x: -200%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

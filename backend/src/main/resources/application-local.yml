@@ -1,0 +1,21 @@
+# Local development. Values come from backend/.env (see .env.example).
+spring:
+  config:
+    import: "optional:file:./.env[.properties]"
+  jpa:
+    show-sql: false
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+app:
+  security:
+    refresh-cookie:
+      secure: false   # http://localhost has no TLS
+
+logging:
+  level:
+    com.neelkanthgym: DEBUG
