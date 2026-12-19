@@ -77,6 +77,9 @@ app:
     superadmin-email: ${BOOTSTRAP_SUPERADMIN_EMAIL:}
     superadmin-phone: ${BOOTSTRAP_SUPERADMIN_PHONE:}
     superadmin-username: ${BOOTSTRAP_SUPERADMIN_USERNAME:superadmin}
+    owner-email: ${BOOTSTRAP_OWNER_EMAIL:}
+    owner-name: ${BOOTSTRAP_OWNER_NAME:}
+    owner-phone: ${BOOTSTRAP_OWNER_PHONE:}
   media:
     cloudinary-url: ${CLOUDINARY_URL:}
   public-site:

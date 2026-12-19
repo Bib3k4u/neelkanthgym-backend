@@ -65,5 +65,6 @@ export const staffApi = {
   setMyPhoto: (receipt: UploadReceipt) => api.put<Staff>("/api/v1/me/photo", receipt),
   removeMyPhoto: () => api.delete<Staff>("/api/v1/me/photo"),
   updateWebsite: (id: string, input: WebsiteProfileInput) => api.put<Staff>(`/api/v1/staff/${id}/website`, input),
+  reorderWebsite: (staffIds: string[]) => api.put<void>("/api/v1/staff/website-order", { staffIds }),
   updateMe: (input: UpdateSelfProfileInput) => api.put<Staff>("/api/v1/me/profile", input),
 };

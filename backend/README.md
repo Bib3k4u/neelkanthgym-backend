@@ -16,6 +16,7 @@ Spring Boot 4.2 · Java 25 · PostgreSQL 17 · Flyway · Maven. See [../docs/ARC
    - `JWT_SECRET`: `openssl rand -base64 48`.
    - `GOOGLE_CLIENT_IDS`: the OAuth client id(s) from Google Cloud Console (*APIs & Services > Credentials > OAuth client ID, Web application*). Add your admin site origins (for example `http://localhost:3000`) as authorised JavaScript origins.
    - `BOOTSTRAP_SUPERADMIN_EMAIL` / `_PHONE` / `_USERNAME`: the owner. Created on first start if no SuperAdmin exists; that person then signs in with that Google account and creates everyone else.
+   - `BOOTSTRAP_OWNER_EMAIL` / `_NAME` / `_PHONE`: the gym owner, a second SuperAdmin who is marked as the owner (the one person the website calls the owner). Created once, on the first start after this is set, when nobody has that email yet; an existing owner title moves to them.
 3. **Run:**
    ```bash
    mvn spring-boot:run

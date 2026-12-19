@@ -11,7 +11,10 @@ import com.neelkanthgym.crm.security.Permission;
 import com.neelkanthgym.crm.security.StaffPrincipal;
 import com.neelkanthgym.crm.staff.StaffDtos.StaffResponse;
 import com.neelkanthgym.crm.staff.StaffDtos.WebsiteProfileRequest;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -101,6 +104,33 @@ public class StaffPhotoService {
         repository.saveAndFlush(staff);
         audit.record("STAFF_WEBSITE_CHANGED", ENTITY, id, null, before, websiteSnapshot(staff));
         return StaffResponse.from(staff);
+    }
+
+    /**
+     * Sets the order people appear in on the website: the first id comes first. Each person gets a step of
+     * ten, so a person who works at two branches keeps a sensible place in both lists.
+     */
+    @Transactional
+    public void reorderForWebsite(List<UUID> orderedIds) {
+        if (orderedIds == null || orderedIds.isEmpty() || orderedIds.size() != new HashSet<>(orderedIds).size()) {
+            throw ApiException.rule("Send each person once");
+        }
+        Map<UUID, Staff> byId = new HashMap<>();
+        repository.findAllById(orderedIds).forEach(s -> byId.put(s.getId(), s));
+        if (byId.size() != orderedIds.size()) {
+            throw ApiException.notFound("Staff member");
+        }
+        orderedIds.forEach(id -> assertWebsiteManager(byId.get(id)));
+        Map<String, Object> before = new LinkedHashMap<>();
+        Map<String, Object> after = new LinkedHashMap<>();
+        for (int i = 0; i < orderedIds.size(); i++) {
+            Staff s = byId.get(orderedIds.get(i));
+            before.put(s.getId().toString(), s.getWebsiteOrder());
+            s.setWebsiteOrder((i + 1) * 10);
+            after.put(s.getId().toString(), s.getWebsiteOrder());
+        }
+        repository.saveAllAndFlush(byId.values());
+        audit.record("STAFF_WEBSITE_REORDERED", ENTITY, null, null, before, after);
     }
 
     // ---------------------------------------------------------------- rules

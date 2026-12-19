@@ -69,6 +69,10 @@ public final class StaffDtos {
     }
 
     /** Whether and how a person appears on the public website. A non-blank {@code fullName} renames them. */
+    /** The people of one branch in the order they should appear on the website, first on top. */
+    public record WebsiteOrderRequest(@NotNull @Size(min = 1, max = 200) java.util.List<java.util.UUID> staffIds) {
+    }
+
     public record WebsiteProfileRequest(
             @Size(max = 120) String fullName,
             @NotNull Boolean showOnWebsite,

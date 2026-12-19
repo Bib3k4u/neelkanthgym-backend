@@ -134,6 +134,12 @@ Living progress file. Work proceeds **one checkpoint at a time**. A checkpoint i
 - **DoD:** 34 API tests (create/validation, duplicates, scoping, trainer view, search/filters/pagination, update, follow-up, trials and day-pass fees, stage rules, transfer, notes, permissions, cross-module rules, audit). **Verified:** 120 backend tests, 0 failures on PostgreSQL 17; frontend typecheck, lint, 25 unit tests and production build clean; 20 real-browser checks for this screen plus a full re-run of the earlier 42 (62 total, all passing) against a scratch backend and database.
 - **Notes:** `joinedOn` is set when someone is made a member and will be replaced by the first membership start date in CP7. Active/expiring/expired status arrives with memberships (CP7/CP8). Photo upload arrived with Cloudinary (CP10).
 
+## Owner account, staff by branch, website order
+- [x] `BOOTSTRAP_OWNER_EMAIL` / `_NAME` / `_PHONE`: the gym owner is created once as a second SuperAdmin and takes the owner title. If another account held it, the public profile (photo, bio, title) moves with the title and the old account stops being listed on the website
+- [x] Staff page is grouped by branch (Laxmi Nagar, Madhu Vihar, then "All branches" for the owner). Drag the handle to reorder; `PUT /api/v1/staff/website-order` saves it and the website shows people in that order per branch, with the owner always first. Needs the website permission; off while a search or filter hides people
+- [x] Errors are also raised as toasts (they sit above open dialogs); no zoom on phones; no scrollbars below `lg`
+- Cleaning test data: `backend/scripts/clean-members-and-payments.sql` removes all members and payments and keeps staff, plans, locations and website content
+
 ## CP7: Memberships, payments, receipts ✅
 - [x] Migration V8: `membership`, `membership_extension`, `payment`, `receipt_counter`, `cash_close`, `import_batch`; the person row keeps a snapshot (`paid_until`, current plan) so lists and search stay fast
 - [x] **Link a person to a plan with a start date; the end date is calculated** (start + plan months − 1 day). Renewing while active starts the day after the current end; after expiry it defaults to today; backdating up to 366 days for people who joined earlier; overlaps are refused

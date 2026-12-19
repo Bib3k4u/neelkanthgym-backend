@@ -33,8 +33,12 @@ public record AppProperties(
     public record RefreshCookie(@NotBlank String name, boolean secure, @NotBlank String sameSite, String domain) {
     }
 
-    /** Seeds the very first SuperAdmin. Ignored once any SuperAdmin exists. */
-    public record Bootstrap(String superadminEmail, String superadminPhone, String superadminUsername) {
+    /**
+     * Seeds the very first SuperAdmin (ignored once any SuperAdmin exists) and, separately, the gym's owner:
+     * a second SuperAdmin who is marked as the owner. The owner is created once, when nobody has that email yet.
+     */
+    public record Bootstrap(String superadminEmail, String superadminPhone, String superadminUsername,
+            String ownerEmail, String ownerName, String ownerPhone) {
     }
 
     /** Image storage. {@code cloudinaryUrl} is {@code cloudinary://KEY:SECRET@CLOUD}; blank leaves uploads switched off. */

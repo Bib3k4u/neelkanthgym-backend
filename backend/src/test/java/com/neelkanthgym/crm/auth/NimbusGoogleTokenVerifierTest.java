@@ -24,7 +24,7 @@ class NimbusGoogleTokenVerifierTest {
             new AppProperties.Security("iss", "x".repeat(32), Duration.ofMinutes(15), Duration.ofDays(30),
                     List.of("my-client.apps.googleusercontent.com"), List.of("http://localhost:3000"),
                     new AppProperties.RefreshCookie("crm_refresh", false, "Strict", null)),
-            new AppProperties.Bootstrap(null, null, null), null, null));
+            new AppProperties.Bootstrap(null, null, null, null, null, null), null, null));
 
     @Test
     void rejectsGarbage() {

@@ -97,6 +97,72 @@ public class StaffService {
         return staff;
     }
 
+    /**
+     * Creates the gym owner as a SuperAdmin and takes the owner title from whoever held it. Does nothing,
+     * and returns false, when an account with that email already exists.
+     */
+    @Transactional
+    public boolean createBootstrapOwner(String email, String fullName, String phone) {
+        String normalizedEmail = normalizeEmail(email);
+        if (repository.existsByEmailIgnoreCase(normalizedEmail)) {
+            return false;
+        }
+        String normalizedPhone = normalizePhone(phone);
+        String name = blankToNull(fullName);
+        Staff staff = new Staff();
+        staff.setUsername(generateUsername(name != null ? name : normalizedEmail.substring(0, normalizedEmail.indexOf('@')),
+                normalizedPhone));
+        staff.setPhone(normalizedPhone);
+        staff.setEmail(normalizedEmail);
+        staff.setFullName(name);
+        staff.setLoginEnabled(true);
+        staff.setActive(true);
+        staff.getRoles().add(Role.SUPER_ADMIN);
+        assertUnique(null, staff.getUsername(), staff.getPhone(), staff.getEmail());
+        repository.saveAndFlush(staff); // gives the new account its id
+        for (Staff previous : repository.findAllByOwnerTrueAndIdNot(staff.getId())) {
+            handOverPublicProfile(previous, staff);
+            previous.setOwner(false);
+            repository.saveAndFlush(previous);
+        }
+        staff.setOwner(true);
+        staff.setWebsiteOrder(0);
+        repository.saveAndFlush(staff);
+        audit.record("STAFF_BOOTSTRAPPED", ENTITY, staff.getId(), null, null, snapshot(staff));
+        return true;
+    }
+
+    /**
+     * The owner's public profile (photo, bio, title, whether shown) belongs to the owner title, not to the
+     * login that happened to hold it. When the title moves to a new account the profile moves with it, so
+     * the website keeps showing the owner. The old account is no longer listed there.
+     */
+    private void handOverPublicProfile(Staff from, Staff to) {
+        String name = to.getFullName() != null ? to.getFullName() : from.getFullName();
+        String bio = from.getBio();
+        String title = from.getWebsiteTitle();
+        boolean shown = from.isShowOnWebsite();
+        String photoId = from.getPhotoPublicId();
+        String photoUrl = from.getPhotoUrl();
+
+        if (from.getFullName() != null && from.getFullName().equals(name)) {
+            from.setFullName(null); // the name was the owner's, not this account holder's
+        }
+        from.setBio(null);
+        from.setWebsiteTitle(null);
+        from.setShowOnWebsite(false);
+        from.setPhotoPublicId(null); // one uploaded file belongs to one person: let go before the other takes it
+        from.setPhotoUrl(null);
+        repository.saveAndFlush(from);
+
+        to.setFullName(name);
+        to.setBio(bio);
+        to.setWebsiteTitle(title);
+        to.setShowOnWebsite(shown);
+        to.setPhotoPublicId(photoId);
+        to.setPhotoUrl(photoUrl);
+    }
+
     // ------------------------------------------------------------------ read
 
     @Transactional(readOnly = true)

@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/components/ui";
 import {
   staffApi,
   type CreateStaffInput,
@@ -79,4 +80,19 @@ export function useRemoveStaffPhoto(id?: string) {
 export function useUpdateStaffWebsite(id: string) {
   const invalidate = useInvalidateStaff();
   return useMutation({ mutationFn: (input: WebsiteProfileInput) => staffApi.updateWebsite(id, input), onSuccess: invalidate });
+}
+
+/** Saves the order people appear in on the website (first id first). The caller refreshes the list. */
+export function useReorderStaffForWebsite() {
+  const invalidate = useInvalidateStaff();
+  const toast = useToast();
+  // The toast is raised here, not at the call site: the refresh remounts the list, and callbacks passed to
+  // mutate() are dropped once the component that called it is gone.
+  return useMutation({
+    mutationFn: (staffIds: string[]) => staffApi.reorderWebsite(staffIds),
+    onSuccess: () => {
+      toast.success("Website order saved");
+      return invalidate();
+    },
+  });
 }

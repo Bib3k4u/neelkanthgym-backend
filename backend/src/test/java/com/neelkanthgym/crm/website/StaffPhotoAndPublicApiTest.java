@@ -247,4 +247,49 @@ class StaffPhotoAndPublicApiTest extends WebsiteTestSupport {
         jdbc.update("update staff set full_name = 'Branch Admin' where id = ?", admin.getId());
         website(admin, admin, true, "Boss", 3, true).andExpect(status().isForbidden());
     }
+
+    @Test
+    void draggingStaffSetsTheOrderOnTheWebsiteAndTheOwnerAlwaysLeads() throws Exception {
+        Staff owner = superAdmin();
+        Staff a = trainer(lnx);
+        Staff b = trainer(lnx);
+        Staff c = trainer(lnx);
+        int n = 0;
+        for (Staff s : new Staff[] {owner, a, b, c}) {
+            jdbc.update("update staff set full_name = ? where id = ?", "Person " + (n++), s.getId());
+        }
+        website(owner, owner, true, "Owner", 500, true).andExpect(status().isOk());
+        for (Staff s : new Staff[] {a, b, c}) {
+            website(owner, s, true, "Coach", null).andExpect(status().isOk());
+        }
+        mvc.perform(put("/api/v1/staff/website-order").header(HttpHeaders.AUTHORIZATION, bearer(owner))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body(map("staffIds", java.util.List.of(c.getId(), a.getId(), b.getId())))))
+                .andExpect(status().isNoContent());
+        mvc.perform(get("/api/v1/public/team?location=LNX").header("X-Website-Key", "test-website-key"))
+                .andExpect(jsonPath("$.team[0].owner").value(true))
+                .andExpect(jsonPath("$.team[1].name").value("Person 3"))
+                .andExpect(jsonPath("$.team[2].name").value("Person 1"))
+                .andExpect(jsonPath("$.team[3].name").value("Person 2"));
+
+        // the same person twice, or someone from another branch, is refused
+        mvc.perform(put("/api/v1/staff/website-order").header(HttpHeaders.AUTHORIZATION, bearer(owner))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body(map("staffIds", java.util.List.of(a.getId(), a.getId())))))
+                .andExpect(status().isUnprocessableEntity());
+        Staff branchAdmin = locationAdmin(lnx);
+        Staff elsewhere = trainer(mdv);
+        mvc.perform(put("/api/v1/staff/website-order").header(HttpHeaders.AUTHORIZATION, bearer(branchAdmin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body(map("staffIds", java.util.List.of(a.getId(), elsewhere.getId())))))
+                .andExpect(status().isForbidden());
+        mvc.perform(put("/api/v1/staff/website-order").header(HttpHeaders.AUTHORIZATION, bearer(branchAdmin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body(map("staffIds", java.util.List.of(b.getId(), a.getId())))))
+                .andExpect(status().isNoContent());
+        mvc.perform(put("/api/v1/staff/website-order").header(HttpHeaders.AUTHORIZATION, bearer(trainer(lnx)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body(map("staffIds", java.util.List.of(b.getId(), a.getId())))))
+                .andExpect(status().isForbidden());
+    }
 }

@@ -22,6 +22,11 @@ public class BootstrapSuperAdminRunner implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
+        seedFirstSuperAdmin();
+        seedOwner();
+    }
+
+    private void seedFirstSuperAdmin() {
         AppProperties.Bootstrap cfg = props.bootstrap();
         if (isBlank(cfg.superadminEmail())) {
             if (!staffService.superAdminExists()) {
@@ -38,6 +43,17 @@ public class BootstrapSuperAdminRunner implements ApplicationRunner {
         String username = isBlank(cfg.superadminUsername()) ? "superadmin" : cfg.superadminUsername();
         staffService.createBootstrapSuperAdmin(username, cfg.superadminPhone(), cfg.superadminEmail());
         log.info("Created the first SuperAdmin '{}'. Sign in with that Google account", username);
+    }
+
+    /** The gym's owner signs in as a second SuperAdmin. Created once; an existing account is never touched. */
+    private void seedOwner() {
+        AppProperties.Bootstrap cfg = props.bootstrap();
+        if (isBlank(cfg.ownerEmail())) {
+            return;
+        }
+        if (staffService.createBootstrapOwner(cfg.ownerEmail(), cfg.ownerName(), cfg.ownerPhone())) {
+            log.info("Created the owner account for {}. They sign in with that Google account", cfg.ownerEmail());
+        }
     }
 
     private static boolean isBlank(String s) {

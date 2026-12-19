@@ -60,6 +60,7 @@ public class PublicWebsiteService {
         return staff.findAllByShowOnWebsiteTrueAndActiveTrueOrderByWebsiteOrderAscFullNameAsc().stream()
                 .filter(s -> s.getFullName() != null && !s.getFullName().isBlank())
                 .filter(s -> branch == null || s.isOwner() || s.getLocationIds().contains(branch))
+                .sorted(java.util.Comparator.comparing((Staff s) -> !s.isOwner())) // the owner always leads; the sort is stable
                 .map(this::toMember)
                 .toList();
     }
