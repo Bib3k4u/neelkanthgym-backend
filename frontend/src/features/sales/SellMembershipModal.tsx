@@ -141,7 +141,7 @@ function SellDialog({ onClose, person }: { onClose: () => void; person: PersonDe
         {pricing.isPending ? (
           <Spinner />
         ) : plans.length === 0 ? (
-          <FormError message="No plan is on sale at this location yet. Set prices under Plans & pricing first." />
+          <FormError toast={false} message="No plan is on sale at this location yet. Set prices under Plans & pricing first." />
         ) : (
           <SelectField label="Plan" required error={errors.planId?.message} {...register("planId")}>
             <option value="">Choose a plan</option>

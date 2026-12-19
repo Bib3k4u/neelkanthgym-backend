@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { LuLoaderCircle, LuTriangleAlert } from "react-icons/lu";
 import { cn } from "@/lib/cn";
 import { Button } from "./Button";
+import { useToast } from "./Toast";
 
 export function Spinner({ className }: { className?: string }) {
   return <LuLoaderCircle className={cn("size-5 animate-spin text-muted", className)} aria-label="Loading" role="status" />;
@@ -70,8 +71,18 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
   );
 }
 
-/** Inline form-level error banner. */
-export function FormError({ message, className }: { message?: string | null; className?: string }) {
+/**
+ * Inline form-level error banner. A banner at the top of a long form is easy to miss when the person is
+ * at the bottom (a phone, a tall dialog), so each new message is also raised as a toast, which is
+ * always on screen. Pass `toast={false}` for a standing notice that is not the result of an action.
+ */
+export function FormError({ message, className, toast = true }: { message?: string | null; className?: string; toast?: boolean }) {
+  const toasts = useToast();
+  useEffect(() => {
+    if (message && toast) {
+      toasts.error(message);
+    }
+  }, [message, toast, toasts]);
   if (!message) {
     return null;
   }

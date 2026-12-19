@@ -41,7 +41,7 @@ const themeScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning className={`${sans.variable} ${display.variable}`}>
+    <html lang="en" data-theme="dark" suppressHydrationWarning className={`${sans.variable} ${display.variable} max-lg:[scrollbar-width:none] max-lg:[&::-webkit-scrollbar]:hidden`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
